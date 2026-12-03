@@ -35,6 +35,8 @@ const audioCache =
 
 function polishFrenchNarration(raw: string): string {
   return raw
+    // Neutralize any XML/SSML injection characters before passing to neural TTS
+    .replace(/[<>&"'`]/g, " ")
     .replace(/\bCO2e?\b/gi, "CO2")
     .replace(/\b1[x×]12v?\b/gi, "mono-plateau 12 vitesses")
     .replace(/\b(\d+)\s*mm\b/gi, "$1 millimètres")

@@ -4,7 +4,17 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+  },
+  {
+    key: "Strict-Transport-Security",
+    value: "max-age=63072000; includeSubDomains; preload",
+  },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
+  { key: "X-DNS-Prefetch-Control", value: "off" },
   {
     key: "Content-Security-Policy",
     value: [
@@ -15,6 +25,9 @@ const securityHeaders = [
       "img-src 'self' https://contents.mediadecathlon.com https://cdn.decathlon-share.com data: blob:",
       "media-src 'self' blob:",
       "connect-src 'self' blob:",
+      "worker-src 'self' blob:",
+      "object-src 'none'",
+      "frame-src 'none'",
       "frame-ancestors 'self'",
       "base-uri 'self'",
       "form-action 'self'",
@@ -24,6 +37,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  poweredByHeader: false,
   serverExternalPackages: ["msedge-tts"],
   images: {
     unoptimized: true,

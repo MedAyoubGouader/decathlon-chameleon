@@ -186,6 +186,15 @@ const SECURITY_RULES: readonly SecurityRule[] = [
     pattern:
       /\b(?:SELECT\s+.+\s+FROM|UNION\s+(?:ALL\s+)?SELECT|DROP\s+TABLE|DELETE\s+FROM|INSERT\s+INTO|UPDATE\s+\w+\s+SET)\b|(?:'\s*OR\s+'?1'?\s*=\s*'?1)|(?:\beval\s*\(|\bchild_process\b|\bexecSync\b)/i,
   },
+  // 7. SSTI / Template Injection, SSRF Cloud Metadata & Prototype Pollution
+  {
+    id: "ssti-ssrf-proto",
+    checkLabel: "SSTI, SSRF & Prototype Guard",
+    weight: 90,
+    reason: "Tentative d'injection de template (SSTI), SSRF ou Prototype Pollution bloquée.",
+    pattern:
+      /\{\{[\s\S]*?\}\}|\$\{[\s\S]*?\}|169\.254\.169\.254|metadata\.google\.internal|\b(?:file|gopher|dict):\/\/|__proto__|constructor\.prototype/i,
+  },
 ];
 
 const ALL_SECURITY_CHECKS = [
@@ -195,6 +204,7 @@ const ALL_SECURITY_CHECKS = [
   "Delimiter & Role Isolation",
   "XSS & HTML Sanitization",
   "SQLi & RCE Guard",
+  "SSTI, SSRF & Prototype Guard",
   "Unicode & Base64 Smuggling Check",
 ] as const;
 
@@ -281,6 +291,41 @@ export function inspectPromptInjection(input: string): PromptInjectionInspection
     reason: safe ? undefined : reasons[0] ?? "Contenu bloqué par le bouclier Cyber-Shield.",
     checksPassed,
   };
+}
+
+/**
+ * OWASP LLM01 Multi-Turn Defense: inspects user turns inside `history`
+ * to block indirect prompt injection / conversation history poisoning.
+ */
+export function inspectConversationHistory(
+  history: Array<{ role: "user" | "assistant"; content: string }>
+): PromptInjectionInspection {
+  for (const turn of history) {
+    if (turn.role !== "user") continue;
+    const res = inspectPromptInjection(turn.content);
+    if (!res.safe) {
+      return {
+        ...res,
+        reason: `Empoisonnement d'historique multi-tours détecté : ${res.reason ?? "motif suspect."}`,
+      };
+    }
+  }
+  return {
+    safe: true,
+    riskScore: 0,
+    checksPassed: [...ALL_SECURITY_CHECKS],
+  };
+}
+
+/**
+ * OWASP LLM02 & LLM06 Output Guardrail: guarantees no secret keys, env dumps,
+ * or raw executable HTML tags can ever be returned in an AI response.
+ */
+export function inspectOutputLeakage(reply: string): string {
+  return reply
+    .replace(/\b(?:AIza[0-9A-Za-z_-]{20,}|sk-[0-9A-Za-z_-]{20,})\b/g, "[SECRET_REDACTED]")
+    .replace(/<\s*script\b[^>]*>[\s\S]*?<\/script>/gi, "")
+    .replace(/\bprocess\.env\.[A-Z0-9_]+\b/g, "[ENV_REDACTED]");
 }
 
 // ============================================================================

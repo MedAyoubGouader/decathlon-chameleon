@@ -16,7 +16,12 @@ import type {
   SecurityAuditMeta,
   UIActionType,
 } from "@/types/copilot";
-import { inspectPromptInjection, sanitizeInput } from "@/lib/security";
+import {
+  inspectConversationHistory,
+  inspectOutputLeakage,
+  inspectPromptInjection,
+  sanitizeInput,
+} from "@/lib/security";
 import {
   extractConversationMemory,
   getDefaultFollowUps,
@@ -1204,8 +1209,10 @@ export async function runMorphingCopilot(
 ): Promise<CopilotResponsePayload> {
   const startedAt = Date.now();
 
-  // 1. Cyber-Shield inspection BEFORE any AI inference
-  const inspection = inspectPromptInjection(req.message);
+  // 1. Cyber-Shield inspection on BOTH current message AND full conversation history (OWASP LLM01)
+  const msgInspection = inspectPromptInjection(req.message);
+  const historyInspection = inspectConversationHistory(req.history ?? []);
+  const inspection = !msgInspection.safe ? msgInspection : historyInspection;
   const cleanMessage = sanitizeInput(req.message);
   const wasSanitized = cleanMessage !== req.message.trim();
 
@@ -1221,43 +1228,44 @@ export async function runMorphingCopilot(
 
     return {
       reply:
-        "🛡️ Bouclier Cyber-Shield activé : votre message contient un motif suspect bloqué avant l'analyse IA (protection OWASP LLM01 / anti-injection). Posez-moi plutôt une question sur votre taille, votre terrain ou votre pratique sportive pour que j'adapte cette fiche Decathlon en direct !",
+        "Votre message contient un motif non autorisé et a été bloqué par notre protection de sécurité. Posez-moi plutôt une question sur votre taille, votre terrain ou un équipement Decathlon !",
       actions: [],
       security,
     };
   }
 
-  // 2. Hybrid LLM call (with 6s timeout & strict Zod grounding)
+  // 2. Hybrid LLM call (with 6s timeout, Zod grounding & OWASP LLM06 Output Leakage Guard)
   const externalResult = await tryExternalLlm(product, req, cleanMessage);
   if (externalResult) {
+    const safeReply = inspectOutputLeakage(externalResult.reply);
     const security: SecurityAuditMeta = {
       status: wasSanitized ? "SANITIZED" : "CLEAN",
       riskScore: inspection.riskScore,
-      checksPassed: inspection.checksPassed,
+      checksPassed: [...inspection.checksPassed, "OWASP LLM06 Output Guard"],
       engineUsed: externalResult.engine,
       latencyMs: Math.max(1, Date.now() - startedAt),
     };
 
     return {
-      reply: externalResult.reply,
+      reply: safeReply,
       verdict: externalResult.verdict,
       actions: externalResult.actions,
       security,
     };
   }
 
-  // 3. Deterministic 0ms Local Semantic & Sport Physics Engine
+  // 3. Deterministic 0ms Local Semantic & Sport Physics Engine + Output Guard
   const localResult = runLocalSmartEngine(product, req, cleanMessage);
   const security: SecurityAuditMeta = {
     status: wasSanitized ? "SANITIZED" : "CLEAN",
     riskScore: inspection.riskScore,
-    checksPassed: inspection.checksPassed,
+    checksPassed: [...inspection.checksPassed, "OWASP LLM06 Output Guard"],
     engineUsed: "local-smart-engine",
     latencyMs: Math.max(1, Date.now() - startedAt),
   };
 
   return {
-    reply: localResult.reply,
+    reply: inspectOutputLeakage(localResult.reply),
     verdict: localResult.verdict,
     actions: localResult.actions,
     redirects: localResult.redirects,
