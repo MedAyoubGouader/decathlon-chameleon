@@ -22,6 +22,7 @@ import { ProductDnaBanner } from "./ProductDnaBanner";
 import { SocksQuickBuyView } from "./chameleon/SocksQuickBuyView";
 import { BikeCockpitView } from "./chameleon/BikeCockpitView";
 import { TentBasecampView } from "./chameleon/TentBasecampView";
+import { SmartDynamicDescription } from "./chameleon/SmartDynamicDescription";
 import { SecondLifeCard } from "./ecosystem/SecondLifeCard";
 import { SmartReviewsSection } from "./ecosystem/SmartReviewsSection";
 import { ChameleonAccessBar } from "./accessibility/ChameleonAccessBar";
@@ -379,9 +380,16 @@ export function ChameleonExperience() {
         </AnimatePresence>
         </div>
 
-        {/* Ecosystem & AI Reviews Sections (hidden in Anti-Cognitive-Overload Zen Mode) */}
+        {/* Dynamic Interactive Description, Ecosystem & AI Reviews Sections */}
         {!a11y.zenMode && (
-          <div className="mx-auto max-w-7xl space-y-10 px-4 py-12 sm:px-6">
+          <div className="mx-auto max-w-7xl space-y-10 px-4 pb-12 sm:px-6">
+            <SmartDynamicDescription
+              product={product}
+              level={level}
+              reducedMotion={a11y.reducedMotion}
+              zenMode={a11y.zenMode}
+            />
+
             <div id="second-life-section">
               <SecondLifeCard
                 product={product}

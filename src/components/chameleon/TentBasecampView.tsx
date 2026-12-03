@@ -397,6 +397,10 @@ export function TentBasecampView({
             colorVariants={product.variants}
             selectedModelId={selectedModelId}
             onSelectModel={onSelectModel}
+            archetype={product.dna.archetype}
+            level={level}
+            reducedMotion={a11y.reducedMotion}
+            zenMode={a11y.zenMode}
           />
         </div>
 

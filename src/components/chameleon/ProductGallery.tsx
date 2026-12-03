@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -8,9 +8,32 @@ import {
   X,
   ImageOff,
   Check,
+  Crosshair,
+  Search,
+  RotateCw,
+  Sun,
+  CloudRain,
+  Moon,
+  Sparkles,
+  SlidersHorizontal,
 } from "lucide-react";
-import type { ProductColorVariant } from "@/types/product";
+import type {
+  ChameleonArchetype,
+  ExpertiseLevel,
+  ProductColorVariant,
+} from "@/types/product";
 import { cn } from "@/lib/cn";
+
+export interface PhotoHotspot {
+  id: string;
+  label: string;
+  xPercent: number;
+  yPercent: number;
+  beginner: string;
+  intermediate: string;
+  expert: string;
+  metric: string;
+}
 
 export interface ProductGalleryProps {
   images: string[];
@@ -20,6 +43,164 @@ export interface ProductGalleryProps {
   colorVariants?: ProductColorVariant[];
   selectedModelId: string;
   onSelectModel: (modelId: string) => void;
+  archetype?: ChameleonArchetype;
+  level?: ExpertiseLevel;
+  reducedMotion?: boolean;
+  zenMode?: boolean;
+}
+
+type StudioMode = "hotspots" | "spin" | "loupe" | "split";
+type LightAmbiance = "studio" | "sun" | "rain";
+
+const PHOTO_HOTSPOTS: Record<ChameleonArchetype, PhotoHotspot[]> = {
+  "pro-tech-bike": [
+    {
+      id: "fork",
+      label: "Fourche 100 % Carbone",
+      xPercent: 69,
+      yPercent: 48,
+      metric: "3 œillets bikepacking",
+      beginner:
+        "Absorbe les secousses des chemins caillouteux pour protéger vos poignets.",
+      intermediate:
+        "Allège l'avant du vélo et accepte des cages de bikepacking jusqu'à 3 kg par côté.",
+      expert:
+        "Pivot conique, fourreaux full-carbon à axe traversant 12×100 mm, garantie 5 ans.",
+    },
+    {
+      id: "drivetrain",
+      label: "Transmission SRAM Apex 1×12",
+      xPercent: 41,
+      yPercent: 68,
+      metric: "40T • Cassette 11–44",
+      beginner:
+        "Une seule manette simple : impossible de croiser la chaîne ou de dérailler.",
+      intermediate:
+        "12 vitesses mécaniques fluides couvrant aussi bien le plat rapide que les côtes raides.",
+      expert:
+        "Groupe SRAM Apex XPLR 1×12v, plateau 40 dents, cassette 11–44T, dérailleur à embrayage.",
+    },
+    {
+      id: "tires",
+      label: "Pneus Hutchinson Touareg",
+      xPercent: 26,
+      yPercent: 63,
+      metric: "700×45C Tubeless Ready",
+      beginner:
+        "Pneus larges très rassurants qui ne chassent pas sur les graviers ni l'herbe.",
+      intermediate:
+        "Bande centrale rapide sur route et crampons latéraux mordants en virage gravel.",
+      expert:
+        "Section 45 mm Tubeless Ready, carcasse renforcée Hardskin, pression 2,4–3,6 bar.",
+    },
+    {
+      id: "cockpit",
+      label: "Poste de pilotage Flare",
+      xPercent: 64,
+      yPercent: 27,
+      metric: "Cintre évasé 16°",
+      beginner:
+        "Position plus relevée et naturelle qu'un vélo de course pour moins fatiguer le dos.",
+      intermediate:
+        "Mains larges dans le bas du cintre pour un contrôle stable en descente technique.",
+      expert:
+        "Cintre aluminium flare gravel ergonomique + étriers hydrauliques SRAM Apex D1 160 mm.",
+    },
+  ],
+  "essential-textile": [
+    {
+      id: "cuff",
+      label: "Tige mi-mollet maintien actif",
+      xPercent: 49,
+      yPercent: 25,
+      metric: "Élasthanne anti-glisse",
+      beginner:
+        "Reste parfaitement en place sans serrer le mollet ni tomber dans la chaussure.",
+      intermediate:
+        "Bande côtelée souple avec élasthanne conçue pour les appuis latéraux rapides.",
+      expert:
+        "Tricotage côte élastique mi-mollet + bande de maintien médio-pied stabilisatrice.",
+    },
+    {
+      id: "terry",
+      label: "Bouclette confort coton 79 %",
+      xPercent: 52,
+      yPercent: 66,
+      metric: "Amorti anti-ampoules",
+      beginner:
+        "Tissu moelleux sous le pied pour jouer longtemps sans échauffement.",
+      intermediate:
+        "Bouclette absorbante sur les zones d'appui pour limiter irritations et transpiration.",
+      expert:
+        "79 % coton peigné, 18 % polyester, 2 % polyamide, 1 % élasthanne — bouclette ciblée.",
+    },
+    {
+      id: "reinforce",
+      label: "Talon & pointe renforcés",
+      xPercent: 40,
+      yPercent: 78,
+      metric: "Haute résistance abrasion",
+      beginner:
+        "Ne se troue pas au bout de quelques lavages même en usage sportif régulier.",
+      intermediate:
+        "Renforts haute densité aux zones de frottement intensif talon et gros orteil.",
+      expert:
+        "Validé par tests laboratoire Decathlon Martindale abrasion & stabilité dimensionnelle.",
+    },
+  ],
+  "outdoor-basecamp": [
+    {
+      id: "fabric",
+      label: "Toile brevetée Fresh&Black",
+      xPercent: 50,
+      yPercent: 32,
+      metric: "99 % obscurité • -17 °C",
+      beginner:
+        "Bloque le soleil du matin pour dormir au frais et dans le noir jusqu'à midi.",
+      intermediate:
+        "Tissu multicouche anti-UV UPF 50+ réfléchissant le rayonnement solaire direct.",
+      expert:
+        "Enduction TiO₂ + film noir intérieur : -17 °C vs tente standard, 99 % opacité mesurée.",
+    },
+    {
+      id: "easy",
+      label: "Système Easy 2 secondes",
+      xPercent: 30,
+      yPercent: 54,
+      metric: "Montage 15 s • Repliage guidé",
+      beginner:
+        "Tirez sur les 2 cordelettes : votre tente s'ouvre toute seule comme un parapluie.",
+      intermediate:
+        "Fini les arceaux cassés ou le repliage en 8 impossible : bouton-poussoir intuitif.",
+      expert:
+        "Structure autoportante pré-assemblée à moyeux verrouillables, testée vent 50 km/h.",
+    },
+    {
+      id: "floor",
+      label: "Imperméabilité tropicale",
+      xPercent: 68,
+      yPercent: 70,
+      metric: "2 000 mm / Sol 5 000 mm",
+      beginner:
+        "Reste 100 % au sec même sous un gros orage d'été ou sur herbe mouillée.",
+      intermediate:
+        "Coutures entièrement étanchées par bandes thermocollées et double toit ventilé.",
+      expert:
+        "Validation colonne d'eau 2 000 mm toit / 5 000 mm tapis + douche labo 200 L/h/m².",
+    },
+  ],
+};
+
+function inferArchetype(
+  explicit: ChameleonArchetype | undefined,
+  productName: string
+): ChameleonArchetype {
+  if (explicit) return explicit;
+  const lower = productName.toLowerCase();
+  if (lower.includes("vélo") || lower.includes("gravel")) return "pro-tech-bike";
+  if (lower.includes("tente") || lower.includes("quechua"))
+    return "outdoor-basecamp";
+  return "essential-textile";
 }
 
 function StudioFallbackSvg({
@@ -59,20 +240,11 @@ function StudioFallbackSvg({
           fill={isDark ? "#243743" : "#E3E6FC"}
         />
         <circle cx="144" cy="46" r="12" fill="#3643BA" fillOpacity="0.85" />
-        <path
-          d="M28 112H192"
-          stroke="#3643BA"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-        />
       </svg>
-      <div className="inline-flex items-center gap-1.5 rounded-full bg-[#3643BA]/10 px-3 py-1 text-xs font-semibold text-[#3643BA]">
-        <ImageOff className="h-3.5 w-3.5" aria-hidden="true" />
-        <span>Visuel Decathlon Studio</span>
+      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider">
+        <ImageOff className="h-4 w-4 text-[#3643BA]" aria-hidden="true" />
+        <span>Visuel temporairement indisponible</span>
       </div>
-      <p className="mt-2 max-w-xs text-xs font-medium opacity-80">
-        {productName}
-      </p>
     </div>
   );
 }
@@ -85,158 +257,525 @@ export function ProductGallery({
   colorVariants,
   selectedModelId,
   onSelectModel,
+  archetype,
+  level = "beginner",
+  reducedMotion = false,
+  zenMode = false,
 }: ProductGalleryProps) {
-  const safeImages = images.length > 0 ? images : [];
+  const safeImages = images.length > 0 ? images : [""];
+  const resolvedArchetype = inferArchetype(archetype, productName);
+  const hotspots = PHOTO_HOTSPOTS[resolvedArchetype];
+
   const [activeIndex, setActiveIndex] = useState<number>(0);
-  const [isZoomOpen, setIsZoomOpen] = useState<boolean>(false);
   const [failedUrls, setFailedUrls] = useState<Record<string, boolean>>({});
+  const [zoomOpen, setZoomOpen] = useState<boolean>(false);
+
+  // Interactive Dynamic Studio states
+  const [studioMode, setStudioMode] = useState<StudioMode>("hotspots");
+  const [showHotspots, setShowHotspots] = useState<boolean>(true);
+  const [activeHotspotId, setActiveHotspotId] = useState<string | null>(null);
+  const [ambiance, setAmbiance] = useState<LightAmbiance>("studio");
+  const [splitPercent, setSplitPercent] = useState<number>(52);
+
+  // 3D Parallax & Loupe cursor state
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const [cursorPos, setCursorPos] = useState<{
+    x: number;
+    y: number;
+    inside: boolean;
+  }>({ x: 50, y: 50, inside: false });
+
+  // 360° Drag-to-Spin state
+  const dragStartRef = useRef<{ x: number; startIndex: number } | null>(null);
+  const [isDraggingSpin, setIsDraggingSpin] = useState<boolean>(false);
 
   useEffect(() => {
     setActiveIndex(0);
-  }, [selectedModelId, images]);
+    setActiveHotspotId(null);
+    setAmbiance("studio");
+    setStudioMode("hotspots");
+  }, [selectedModelId, images.length, productName]);
 
-  const totalImages = safeImages.length;
-  const boundedIndex =
-    totalImages > 0 ? Math.min(activeIndex, totalImages - 1) : 0;
-  const activeUrl = totalImages > 0 ? safeImages[boundedIndex] : undefined;
-  const isMainBroken = !activeUrl || Boolean(failedUrls[activeUrl]);
+  const currentUrl = safeImages[activeIndex] ?? "";
+  const isCurrentBroken = !currentUrl || Boolean(failedUrls[currentUrl]);
+  const activeHotspot =
+    hotspots.find((h) => h.id === activeHotspotId) ?? null;
 
-  const handlePrev = useCallback(() => {
-    if (totalImages <= 1) return;
-    setActiveIndex((prev) => (prev - 1 + totalImages) % totalImages);
-  }, [totalImages]);
-
-  const handleNext = useCallback(() => {
-    if (totalImages <= 1) return;
-    setActiveIndex((prev) => (prev + 1) % totalImages);
-  }, [totalImages]);
-
-  const handleImageError = useCallback((url: string) => {
+  const handleMarkFailed = useCallback((url: string) => {
+    if (!url) return;
     setFailedUrls((prev) => (prev[url] ? prev : { ...prev, [url]: true }));
   }, []);
 
+  const handlePrev = useCallback(() => {
+    setActiveHotspotId(null);
+    setActiveIndex((prev) => (prev === 0 ? safeImages.length - 1 : prev - 1));
+  }, [safeImages.length]);
+
+  const handleNext = useCallback(() => {
+    setActiveHotspotId(null);
+    setActiveIndex((prev) => (prev === safeImages.length - 1 ? 0 : prev + 1));
+  }, [safeImages.length]);
+
   useEffect(() => {
-    if (!isZoomOpen) return;
+    if (!zoomOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsZoomOpen(false);
-      if (e.key === "ArrowLeft") handlePrev();
-      if (e.key === "ArrowRight") handleNext();
+      if (e.key === "Escape") setZoomOpen(false);
+      else if (e.key === "ArrowLeft") handlePrev();
+      else if (e.key === "ArrowRight") handleNext();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isZoomOpen, handlePrev, handleNext]);
+  }, [zoomOpen, handlePrev, handleNext]);
 
-  const activeVariant = colorVariants?.find(
-    (v) => v.modelId === selectedModelId
-  );
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = stageRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+    const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+    setCursorPos({ x, y, inside: true });
+
+    if (studioMode === "spin" && dragStartRef.current && safeImages.length > 1) {
+      const deltaPx = e.clientX - dragStartRef.current.x;
+      const stepPx = Math.max(28, Math.floor(rect.width / (safeImages.length * 1.4)));
+      const indexShift = Math.round(deltaPx / stepPx);
+      const nextIdx =
+        (((dragStartRef.current.startIndex + indexShift) % safeImages.length) +
+          safeImages.length) %
+        safeImages.length;
+      if (nextIdx !== activeIndex) {
+        setActiveIndex(nextIdx);
+      }
+    }
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (studioMode !== "spin") return;
+    dragStartRef.current = { x: e.clientX, startIndex: activeIndex };
+    setIsDraggingSpin(true);
+  };
+
+  const handlePointerUp = () => {
+    dragStartRef.current = null;
+    setIsDraggingSpin(false);
+  };
+
+  // Compute dynamic focal zoom or gentle 3D tilt transform
+  const getImageTransform = (): React.CSSProperties => {
+    if (reducedMotion || zenMode) return {};
+    if (activeHotspot && studioMode === "hotspots" && activeIndex === 0) {
+      const tx = (50 - activeHotspot.xPercent) * 0.45;
+      const ty = (50 - activeHotspot.yPercent) * 0.45;
+      return {
+        transform: `scale(1.22) translate(${tx}%, ${ty}%)`,
+        transition: "transform 420ms cubic-bezier(0.22, 1, 0.36, 1)",
+      };
+    }
+    if (studioMode === "hotspots" && cursorPos.inside && !activeHotspot) {
+      const tiltX = ((cursorPos.y - 50) / 50) * -2.5;
+      const tiltY = ((cursorPos.x - 50) / 50) * 2.5;
+      return {
+        transform: `perspective(900px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale(1.02)`,
+        transition: "transform 160ms ease-out",
+      };
+    }
+    return {
+      transform: "scale(1)",
+      transition: "transform 300ms ease-out",
+    };
+  };
+
+  // Lighting ambiance filter overlay
+  const getAmbianceFilter = (): string => {
+    if (ambiance === "sun") return "brightness(1.08) contrast(1.06) saturate(1.14)";
+    if (ambiance === "rain") return "brightness(0.84) contrast(1.1) saturate(0.85)";
+    return "none";
+  };
+
+  const spinDegrees =
+    safeImages.length > 1
+      ? Math.round((activeIndex / safeImages.length) * 360)
+      : 0;
 
   return (
     <div className="flex flex-col gap-3">
-      {/* Main Vitamin Play Sharp Photo Stage */}
-      <div
-        className={cn(
-          "hc-card group relative aspect-[4/3] w-full overflow-hidden rounded-none border",
-          isDark
-            ? "border-[#2B3D48] bg-[#1A2A34]"
-            : "border-[#EFF1F3] bg-[#F5F4F5]"
-        )}
-      >
-        {/* Top-left Pill Badge */}
-        {badgeText && (
-          <div className="pointer-events-none absolute top-3 left-3 z-20">
-            <span
+      {/* Interactive Studio Mode Toolbar (hidden in Zen Mode) */}
+      {!zenMode && (
+        <div
+          className={cn(
+            "flex flex-wrap items-center justify-between gap-2 border px-3 py-2 text-[11px]",
+            isDark
+              ? "border-[#263844] bg-[#142129] text-white"
+              : "border-[#D9DDE1] bg-[#F7F8F9] text-[#001018]"
+          )}
+        >
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                setStudioMode("hotspots");
+                setShowHotspots((v) => (studioMode === "hotspots" ? !v : true));
+                setActiveIndex(0);
+              }}
               className={cn(
-                "inline-flex items-center rounded-full px-3 py-1 text-xs font-extrabold tracking-wide uppercase shadow-sm",
-                badgeText.includes("-") || badgeText.includes("%")
-                  ? "bg-[#D70321] text-white"
+                "inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-bold transition-colors cursor-pointer",
+                studioMode === "hotspots" && showHotspots
+                  ? "bg-[#3643BA] text-white"
                   : isDark
-                    ? "bg-[#3643BA] text-white"
-                    : "bg-[#001018] text-white"
+                    ? "bg-white/10 text-slate-200 hover:bg-white/20"
+                    : "bg-white text-[#344450] hover:text-[#3643BA]"
               )}
             >
-              {badgeText}
-            </span>
+              <Crosshair className="h-3 w-3" aria-hidden="true" />
+              <span>Points clés</span>
+            </button>
+
+            {safeImages.length > 1 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setStudioMode("spin");
+                  setActiveHotspotId(null);
+                }}
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-bold transition-colors cursor-pointer",
+                  studioMode === "spin"
+                    ? "bg-[#3643BA] text-white"
+                    : isDark
+                      ? "bg-white/10 text-slate-200 hover:bg-white/20"
+                      : "bg-white text-[#344450] hover:text-[#3643BA]"
+                )}
+              >
+                <RotateCw className="h-3 w-3" aria-hidden="true" />
+                <span>360° Glisser</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                setStudioMode("loupe");
+                setActiveHotspotId(null);
+              }}
+              className={cn(
+                "inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-bold transition-colors cursor-pointer",
+                studioMode === "loupe"
+                  ? "bg-[#3643BA] text-white"
+                  : isDark
+                    ? "bg-white/10 text-slate-200 hover:bg-white/20"
+                    : "bg-white text-[#344450] hover:text-[#3643BA]"
+              )}
+            >
+              <Search className="h-3 w-3" aria-hidden="true" />
+              <span>Loupe HD</span>
+            </button>
+
+            {resolvedArchetype === "outdoor-basecamp" && (
+              <button
+                type="button"
+                onClick={() => {
+                  setStudioMode("split");
+                  setActiveHotspotId(null);
+                }}
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-bold transition-colors cursor-pointer",
+                  studioMode === "split"
+                    ? "bg-[#029E73] text-white"
+                    : "bg-[#E6F8F2] text-[#006F43] hover:bg-[#CFF3E6]"
+                )}
+              >
+                <Moon className="h-3 w-3" aria-hidden="true" />
+                <span>Avant / Après Fresh&amp;Black</span>
+              </button>
+            )}
+          </div>
+
+          {/* Lighting Ambiance Switcher */}
+          <div className="flex items-center gap-1">
+            {(
+              [
+                { id: "studio", label: "Studio", icon: Sparkles },
+                { id: "sun", label: "Soleil", icon: Sun },
+                { id: "rain", label: "Pluie", icon: CloudRain },
+              ] as const
+            ).map((amb) => {
+              const Icon = amb.icon;
+              const active = ambiance === amb.id;
+              return (
+                <button
+                  key={amb.id}
+                  type="button"
+                  onClick={() => setAmbiance(amb.id)}
+                  title={`Ambiance ${amb.label}`}
+                  className={cn(
+                    "inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-bold transition-colors cursor-pointer",
+                    active
+                      ? "bg-[#FFCD4E] text-[#001018]"
+                      : isDark
+                        ? "text-slate-300 hover:bg-white/10"
+                        : "text-[#595959] hover:bg-[#EFF1F3]"
+                  )}
+                >
+                  <Icon className="h-3 w-3" aria-hidden="true" />
+                  <span className="hidden sm:inline">{amb.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Main Vitamin Play Sharp Dynamic Photo Stage */}
+      <div
+        ref={stageRef}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={() => {
+          setCursorPos((p) => ({ ...p, inside: false }));
+          handlePointerUp();
+        }}
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        className={cn(
+          "hc-card group relative aspect-[4/3] w-full overflow-hidden rounded-none border select-none",
+          isDark
+            ? "border-[#263844] bg-[#1A2A34]"
+            : "border-[#EFF1F3] bg-[#F5F4F5]",
+          studioMode === "spin" &&
+            (isDraggingSpin ? "cursor-grabbing" : "cursor-grab"),
+          studioMode === "loupe" && "cursor-crosshair"
+        )}
+      >
+        {isCurrentBroken ? (
+          <StudioFallbackSvg productName={productName} isDark={isDark} />
+        ) : (
+          <div className="relative h-full w-full overflow-hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={currentUrl}
+              alt={`${productName} — vue ${activeIndex + 1} sur ${safeImages.length}`}
+              onError={() => handleMarkFailed(currentUrl)}
+              draggable={false}
+              style={{
+                ...getImageTransform(),
+                filter: getAmbianceFilter(),
+              }}
+              className="h-full w-full object-contain p-3 sm:p-5"
+            />
+
+            {/* Atmospheric Sun Glow Overlay */}
+            {ambiance === "sun" && !zenMode && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-[#FFCD4E]/10 to-[#FFCD4E]/30 mix-blend-multiply"
+              />
+            )}
+
+            {/* Atmospheric Rain / Dusk Overlay */}
+            {ambiance === "rain" && !zenMode && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#012B49]/35 via-[#012B49]/15 to-[#001018]/35"
+                style={{
+                  backgroundImage:
+                    "repeating-linear-gradient(108deg, rgba(255,255,255,0.22) 0px, rgba(255,255,255,0.22) 1px, transparent 1px, transparent 18px)",
+                }}
+              />
+            )}
+
+            {/* FRESH&BLACK Interactive Before/After Split Curtain (Tent special mode!) */}
+            {studioMode === "split" &&
+              resolvedArchetype === "outdoor-basecamp" &&
+              !zenMode && (
+                <div className="absolute inset-0 z-20">
+                  {/* Right Darkness Side (Fresh&Black 99% darkness simulation) */}
+                  <div
+                    className="pointer-events-none absolute inset-y-0 right-0 bg-[#050B14]/82 backdrop-blur-[1px]"
+                    style={{ width: `${100 - splitPercent}%` }}
+                  >
+                    <div className="absolute right-4 bottom-12 rounded-full bg-[#02BE8A] px-3 py-1 text-[11px] font-extrabold text-[#001018] shadow-md">
+                      Fresh&amp;Black : 99 % obscurité • -17 °C
+                    </div>
+                  </div>
+                  {/* Left Bright Side Label */}
+                  <div className="pointer-events-none absolute bottom-12 left-4 rounded-full bg-[#FFCD4E] px-3 py-1 text-[11px] font-extrabold text-[#001018] shadow-md">
+                    Tente classique 7h : +34 °C • Lumière vive
+                  </div>
+                  {/* Draggable Divider Line */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow-[0_0_12px_rgba(0,0,0,0.6)]"
+                    style={{ left: `${splitPercent}%` }}
+                  >
+                    <div className="absolute top-1/2 left-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#3643BA] bg-white text-[#3643BA] shadow-lg">
+                      <SlidersHorizontal className="h-4 w-4" />
+                    </div>
+                  </div>
+                  {/* Accessible Invisible Range Input Controlling Split */}
+                  <input
+                    type="range"
+                    min={12}
+                    max={88}
+                    value={splitPercent}
+                    onChange={(e) => setSplitPercent(Number(e.target.value))}
+                    aria-label="Comparer tente classique et technologie Fresh&Black"
+                    className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
+                  />
+                </div>
+              )}
+
+            {/* Interactive AR Photo Hotspots (shown on hero angle in hotspots mode) */}
+            {studioMode === "hotspots" &&
+              showHotspots &&
+              activeIndex === 0 &&
+              !zenMode && (
+                <div className="absolute inset-0 z-20 pointer-events-none">
+                  {hotspots.map((spot) => {
+                    const isSelected = activeHotspotId === spot.id;
+                    return (
+                      <button
+                        key={spot.id}
+                        type="button"
+                        onClick={() =>
+                          setActiveHotspotId(isSelected ? null : spot.id)
+                        }
+                        aria-label={`Inspecter ${spot.label}`}
+                        aria-pressed={isSelected}
+                        style={{
+                          left: `${spot.xPercent}%`,
+                          top: `${spot.yPercent}%`,
+                        }}
+                        className={cn(
+                          "pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full border-2 shadow-lg transition-transform hover:scale-115 cursor-pointer",
+                          isSelected
+                            ? "scale-115 border-white bg-[#FFCD4E] text-[#001018]"
+                            : "border-white bg-[#3643BA] text-white"
+                        )}
+                      >
+                        {!reducedMotion && !isSelected && (
+                          <span className="absolute inset-0 animate-ping rounded-full bg-[#3643BA]/60" />
+                        )}
+                        <span className="relative h-2.5 w-2.5 rounded-full bg-current" />
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+            {/* Floating Glassmorphic Hotspot Detail Card */}
+            {activeHotspot && studioMode === "hotspots" && !zenMode && (
+              <div className="absolute right-3 bottom-3 left-3 z-30 border border-white/30 bg-[#001018]/88 p-3.5 text-white shadow-xl backdrop-blur-md sm:left-auto sm:w-[340px]">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <span className="inline-block rounded-full bg-[#FFCD4E] px-2 py-0.5 text-[10px] font-extrabold text-[#001018]">
+                      {activeHotspot.metric}
+                    </span>
+                    <h4 className="mt-1 font-display text-sm font-extrabold">
+                      {activeHotspot.label}
+                    </h4>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveHotspotId(null)}
+                    aria-label="Fermer le point clé"
+                    className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/30 cursor-pointer"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#E3E6FC]">
+                  {level === "beginner"
+                    ? activeHotspot.beginner
+                    : level === "expert"
+                      ? activeHotspot.expert
+                      : activeHotspot.intermediate}
+                </p>
+              </div>
+            )}
+
+            {/* 2.2× Precision HD Magnifying Loupe */}
+            {studioMode === "loupe" && cursorPos.inside && !zenMode && (
+              <div
+                aria-hidden="true"
+                style={{
+                  left: `${cursorPos.x}%`,
+                  top: `${cursorPos.y}%`,
+                  backgroundImage: `url("${currentUrl}")`,
+                  backgroundRepeat: "no-repeat",
+                  backgroundSize: "240% 240%",
+                  backgroundPosition: `${cursorPos.x}% ${cursorPos.y}%`,
+                }}
+                className="pointer-events-none absolute z-30 h-40 w-40 -translate-x-1/2 -translate-y-1/2 rounded-full border-3 border-[#3643BA] bg-white shadow-2xl ring-4 ring-white/60"
+              />
+            )}
+
+            {/* 360° Turntable HUD Pill */}
+            {studioMode === "spin" && !zenMode && (
+              <div className="pointer-events-none absolute right-0 bottom-3 left-0 z-20 flex justify-center">
+                <div className="inline-flex items-center gap-2 rounded-full bg-[#001018]/85 px-4 py-1.5 text-xs font-bold text-white shadow-md backdrop-blur-xs">
+                  <RotateCw className="h-3.5 w-3.5 text-[#FFCD4E]" />
+                  <span>Glissez horizontalement • {spinDegrees}°</span>
+                </div>
+              </div>
+            )}
           </div>
         )}
 
-        {/* Top-right Counter & Zoom Pill */}
+        {/* Top-left Pill Badge */}
+        {badgeText && (
+          <span className="pointer-events-none absolute top-3 left-3 z-20 rounded-full bg-[#D70321] px-3 py-1 text-xs font-bold tracking-wide text-white shadow-sm">
+            {badgeText}
+          </span>
+        )}
+
+        {/* Top-right Counter + Lightbox Zoom Button */}
         <div className="absolute top-3 right-3 z-20 flex items-center gap-2">
-          {totalImages > 0 && (
-            <span
-              className={cn(
-                "rounded-full px-2.5 py-1 text-xs font-bold tabular-nums backdrop-blur-sm",
-                isDark
-                  ? "bg-[#142129]/85 text-white"
-                  : "bg-white/90 text-[#001018] shadow-xs"
-              )}
-              aria-live="polite"
-            >
-              {boundedIndex + 1} / {totalImages}
-            </span>
-          )}
-          {!isMainBroken && (
+          <span
+            className={cn(
+              "rounded-full px-3 py-1 text-xs font-bold tabular-nums",
+              isDark
+                ? "bg-[#142129]/90 text-white"
+                : "bg-white/95 text-[#001018] shadow-xs"
+            )}
+          >
+            {activeIndex + 1} / {safeImages.length}
+          </span>
+          {!isCurrentBroken && (
             <button
               type="button"
-              onClick={() => setIsZoomOpen(true)}
-              className={cn(
-                "inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors",
-                isDark
-                  ? "bg-[#142129]/90 text-white hover:bg-[#3643BA]"
-                  : "bg-white/95 text-[#001018] shadow-xs hover:bg-[#3643BA] hover:text-white"
-              )}
-              aria-label={`Agrandir la photo ${boundedIndex + 1} de ${productName}`}
+              onClick={() => setZoomOpen(true)}
+              aria-label="Agrandir la photo produit en plein écran"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-[#3643BA] text-white shadow-sm transition-colors hover:bg-[#313DAA] cursor-pointer"
             >
               <ZoomIn className="h-4 w-4" aria-hidden="true" />
             </button>
           )}
         </div>
 
-        {/* Main Image or SVG Fallback */}
-        {isMainBroken ? (
-          <StudioFallbackSvg productName={productName} isDark={isDark} />
-        ) : (
-          <button
-            type="button"
-            onClick={() => setIsZoomOpen(true)}
-            className="relative flex h-full w-full cursor-zoom-in items-center justify-center p-4 sm:p-6"
-            aria-label={`Ouvrir le zoom plein écran pour ${productName}`}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={activeUrl}
-              alt={`${productName} — vue ${boundedIndex + 1} sur ${totalImages}`}
-              onError={() => activeUrl && handleImageError(activeUrl)}
-              className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
-            />
-          </button>
-        )}
-
-        {/* Prev / Next Controls */}
-        {totalImages > 1 && (
+        {/* Prev / Next Navigation Arrows */}
+        {safeImages.length > 1 && studioMode !== "split" && (
           <>
             <button
               type="button"
               onClick={handlePrev}
+              aria-label="Photo précédente"
               className={cn(
-                "absolute top-1/2 left-3 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border transition-all",
+                "absolute top-1/2 left-3 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full transition-all cursor-pointer",
                 isDark
-                  ? "border-[#344450] bg-[#142129]/90 text-white hover:border-[#3643BA] hover:bg-[#3643BA]"
-                  : "border-[#D9DDE1] bg-white/95 text-[#001018] shadow-sm hover:border-[#3643BA] hover:bg-[#3643BA] hover:text-white"
+                  ? "bg-[#142129]/85 text-white hover:bg-[#3643BA]"
+                  : "bg-white/95 text-[#001018] shadow-sm hover:bg-[#3643BA] hover:text-white"
               )}
-              aria-label="Image précédente"
             >
               <ChevronLeft className="h-5 w-5" aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={handleNext}
+              aria-label="Photo suivante"
               className={cn(
-                "absolute top-1/2 right-3 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border transition-all",
+                "absolute top-1/2 right-3 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full transition-all cursor-pointer",
                 isDark
-                  ? "border-[#344450] bg-[#142129]/90 text-white hover:border-[#3643BA] hover:bg-[#3643BA]"
-                  : "border-[#D9DDE1] bg-white/95 text-[#001018] shadow-sm hover:border-[#3643BA] hover:bg-[#3643BA] hover:text-white"
+                  ? "bg-[#142129]/85 text-white hover:bg-[#3643BA]"
+                  : "bg-white/95 text-[#001018] shadow-sm hover:bg-[#3643BA] hover:text-white"
               )}
-              aria-label="Image suivante"
             >
               <ChevronRight className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -244,44 +783,50 @@ export function ProductGallery({
         )}
       </div>
 
-      {/* Thumbnail Strip (Sharp Vitamin Play tiles) */}
-      {totalImages > 1 && (
+      {/* Thumbnail Strip */}
+      {safeImages.length > 1 && (
         <div
           className="flex gap-2 overflow-x-auto pb-1"
-          role="tablist"
-          aria-label="Vignettes photos du produit"
+          role="listbox"
+          aria-label="Miniatures des photos du produit"
         >
           {safeImages.map((imgUrl, idx) => {
-            const isSelected = idx === boundedIndex;
-            const thumbBroken = Boolean(failedUrls[imgUrl]);
+            const isActive = idx === activeIndex;
+            const thumbBroken = !imgUrl || Boolean(failedUrls[imgUrl]);
             return (
               <button
-                key={`${imgUrl}-${idx}`}
+                key={`${imgUrl.slice(0, 64)}-${idx}`}
                 type="button"
-                role="tab"
-                aria-selected={isSelected}
-                aria-label={`Afficher la photo ${idx + 1}`}
-                onClick={() => setActiveIndex(idx)}
+                role="option"
+                aria-selected={isActive}
+                aria-label={`Voir la photo ${idx + 1}`}
+                onClick={() => {
+                  setActiveIndex(idx);
+                  if (idx !== 0) setActiveHotspotId(null);
+                }}
                 className={cn(
-                  "relative h-16 w-16 shrink-0 overflow-hidden rounded-none border-2 transition-all sm:h-18 sm:w-18",
+                  "relative h-16 w-16 shrink-0 overflow-hidden rounded-none border-2 transition-all sm:h-[70px] sm:w-[70px] cursor-pointer",
                   isDark ? "bg-[#1A2A34]" : "bg-[#F5F4F5]",
-                  isSelected
-                    ? "border-[#3643BA] ring-2 ring-[#3643BA]/25"
+                  isActive
+                    ? "border-[#3643BA] ring-1 ring-[#3643BA]"
                     : isDark
-                      ? "border-[#2B3D48] opacity-70 hover:opacity-100"
-                      : "border-transparent opacity-75 hover:border-[#D9DDE1] hover:opacity-100"
+                      ? "border-[#263844] opacity-75 hover:opacity-100"
+                      : "border-transparent opacity-80 hover:border-[#D9DDE1] hover:opacity-100"
                 )}
               >
                 {thumbBroken ? (
-                  <div className="flex h-full w-full items-center justify-center text-[10px] font-bold text-[#687787]">
-                    #{idx + 1}
+                  <div className="flex h-full w-full items-center justify-center">
+                    <ImageOff
+                      className="h-4 w-4 text-[#687787]"
+                      aria-hidden="true"
+                    />
                   </div>
                 ) : (
-                  /* eslint-disable-next-line @next/next/no-img-element */
+                  // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={imgUrl}
-                    alt=""
-                    onError={() => handleImageError(imgUrl)}
+                    alt={`${productName} miniature ${idx + 1}`}
+                    onError={() => handleMarkFailed(imgUrl)}
                     className="h-full w-full object-contain p-1"
                   />
                 )}
@@ -291,56 +836,38 @@ export function ProductGallery({
         </div>
       )}
 
-      {/* Color Swatches Selector */}
-      {colorVariants && colorVariants.length > 0 && (
+      {/* Color Variant Swatches */}
+      {colorVariants && colorVariants.length > 1 && (
         <div
           className={cn(
-            "hc-card flex flex-wrap items-center justify-between gap-3 rounded-none border p-3",
-            isDark
-              ? "border-[#2B3D48] bg-[#142129] text-white"
-              : "border-[#EFF1F3] bg-white text-[#001018]"
+            "flex flex-wrap items-center gap-2.5 pt-1",
+            isDark ? "text-slate-200" : "text-[#001018]"
           )}
         >
-          <div className="text-xs">
-            <span
-              className={cn(
-                "font-semibold uppercase tracking-wider",
-                isDark ? "text-slate-400" : "text-[#595959]"
-              )}
-            >
-              Coloris :
-            </span>{" "}
-            <span className="font-bold">
-              {activeVariant?.colorName ?? colorVariants[0].colorName}
-            </span>
-          </div>
-
-          <div
-            className="flex flex-wrap items-center gap-2"
-            role="radiogroup"
-            aria-label="Choix du coloris"
-          >
+          <span className="text-xs font-bold uppercase tracking-wider text-[#687787]">
+            Coloris :
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
             {colorVariants.map((variant) => {
               const isSelected = variant.modelId === selectedModelId;
               const isLightSwatch =
                 variant.swatchHex.toLowerCase() === "#ffffff" ||
                 variant.swatchHex.toLowerCase() === "#f5f4f5" ||
-                variant.swatchHex.toLowerCase() === "#fafafa";
+                variant.swatchHex.toLowerCase() === "#f8fafc" ||
+                variant.swatchHex.toLowerCase() === "#f2f2f2";
               return (
                 <button
                   key={variant.modelId}
                   type="button"
-                  role="radio"
-                  aria-checked={isSelected}
-                  aria-label={`Coloris ${variant.colorName}`}
                   onClick={() => onSelectModel(variant.modelId)}
+                  aria-pressed={isSelected}
                   className={cn(
-                    "inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-xs font-semibold transition-all",
+                    "flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer",
                     isSelected
-                      ? "border-[#3643BA] bg-[#E3E6FC] text-[#171C4F]"
+                      ? "border-[#3643BA] bg-[#E3E6FC] text-[#1E2567]"
                       : isDark
-                        ? "border-[#344450] bg-[#1A2A34] text-slate-200 hover:border-slate-400"
-                        : "border-[#D9DDE1] bg-[#F5F4F5] text-[#001018] hover:border-[#3643BA]"
+                        ? "border-[#344450] bg-[#142129] text-slate-200 hover:border-[#5261E0]"
+                        : "border-[#D9DDE1] bg-white text-[#344450] hover:border-[#3643BA]"
                   )}
                 >
                   <span
@@ -349,18 +876,18 @@ export function ProductGallery({
                       isLightSwatch ? "border-[#687787]" : "border-black/15"
                     )}
                     style={{ backgroundColor: variant.swatchHex }}
+                    aria-hidden="true"
                   >
                     {isSelected && (
                       <Check
                         className={cn(
-                          "h-2.5 w-2.5",
-                          isLightSwatch ? "text-[#001018]" : "text-white"
+                          "h-2.5 w-2.5 stroke-[3]",
+                          isLightSwatch ? "text-[#3643BA]" : "text-white"
                         )}
-                        aria-hidden="true"
                       />
                     )}
                   </span>
-                  <span>{variant.colorName}</span>
+                  <span className="capitalize">{variant.colorName}</span>
                 </button>
               );
             })}
@@ -368,90 +895,64 @@ export function ProductGallery({
         </div>
       )}
 
-      {/* Fullscreen Lightbox Modal */}
-      {isZoomOpen && !isMainBroken && activeUrl && (
+      {/* Fullscreen Lightbox Zoom Modal */}
+      {zoomOpen && !isCurrentBroken && (
         <div
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#001018]/92 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
-          aria-label={`Zoom haute définition — ${productName}`}
-          onClick={() => setIsZoomOpen(false)}
+          aria-label={`Aperçu agrandi : ${productName}`}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#001018]/92 p-4 backdrop-blur-xs"
+          onClick={() => setZoomOpen(false)}
         >
           <div
-            className="relative flex max-h-[90vh] w-full max-w-5xl flex-col items-center gap-4"
+            className="relative flex max-h-[90vh] w-full max-w-5xl flex-col items-center bg-white p-4 sm:p-6"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex w-full items-center justify-between text-white">
-              <div className="flex items-center gap-3">
-                <span className="rounded-full bg-[#3643BA] px-3 py-1 text-xs font-bold tabular-nums">
-                  {boundedIndex + 1} / {totalImages}
-                </span>
-                <p className="truncate text-sm font-semibold">{productName}</p>
+            <div className="mb-3 flex w-full items-center justify-between gap-4 border-b border-[#EFF1F3] pb-3">
+              <div>
+                <p className="text-sm font-bold text-[#001018]">{productName}</p>
+                <p className="text-xs text-[#595959]">
+                  Vue {activeIndex + 1} sur {safeImages.length}
+                </p>
               </div>
               <button
                 type="button"
-                onClick={() => setIsZoomOpen(false)}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-[#D70321]"
-                aria-label="Fermer le zoom"
+                onClick={() => setZoomOpen(false)}
+                aria-label="Fermer l'aperçu agrandi"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F5F4F5] text-[#001018] transition-colors hover:bg-[#3643BA] hover:text-white cursor-pointer"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="relative flex h-[68vh] w-full items-center justify-center rounded-none bg-white p-6">
+            <div className="relative flex max-h-[72vh] w-full flex-1 items-center justify-center overflow-hidden bg-[#F5F4F5]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={activeUrl}
-                alt={`${productName} — agrandissement ${boundedIndex + 1}`}
-                className="max-h-full max-w-full object-contain"
+                src={currentUrl}
+                alt={`${productName} — vue agrandie ${activeIndex + 1}`}
+                className="max-h-[70vh] w-auto object-contain p-2"
               />
-              {totalImages > 1 && (
+              {safeImages.length > 1 && (
                 <>
                   <button
                     type="button"
                     onClick={handlePrev}
-                    className="absolute top-1/2 left-4 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-[#001018]/80 text-white hover:bg-[#3643BA]"
                     aria-label="Photo précédente"
+                    className="absolute top-1/2 left-3 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#001018] shadow-md transition-colors hover:bg-[#3643BA] hover:text-white cursor-pointer"
                   >
                     <ChevronLeft className="h-6 w-6" aria-hidden="true" />
                   </button>
                   <button
                     type="button"
                     onClick={handleNext}
-                    className="absolute top-1/2 right-4 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-[#001018]/80 text-white hover:bg-[#3643BA]"
                     aria-label="Photo suivante"
+                    className="absolute top-1/2 right-3 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#001018] shadow-md transition-colors hover:bg-[#3643BA] hover:text-white cursor-pointer"
                   >
                     <ChevronRight className="h-6 w-6" aria-hidden="true" />
                   </button>
                 </>
               )}
             </div>
-
-            {totalImages > 1 && (
-              <div className="flex max-w-full gap-2 overflow-x-auto pb-1">
-                {safeImages.map((thumb, idx) => (
-                  <button
-                    key={`modal-thumb-${idx}`}
-                    type="button"
-                    onClick={() => setActiveIndex(idx)}
-                    className={cn(
-                      "h-14 w-14 shrink-0 overflow-hidden rounded-none border-2 bg-white p-1",
-                      idx === boundedIndex
-                        ? "border-[#FFCD4E]"
-                        : "border-transparent opacity-60 hover:opacity-100"
-                    )}
-                    aria-label={`Aller à la photo ${idx + 1}`}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={thumb}
-                      alt=""
-                      className="h-full w-full object-contain"
-                    />
-                  </button>
-                ))}
-              </div>
-            )}
           </div>
         </div>
       )}
