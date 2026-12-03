@@ -1,6 +1,6 @@
-# 🛡️ Architecture Sécurité — Decathlon Smart Description
+# Architecture Sécurité — Decathlon Smart Description
 
-> Conçue selon les référentiels **OWASP Web Top 10** et **OWASP Top 10 for LLM Applications** (équipe 2 Cybersécurité · 1 Data/IA · 1 DevOps).
+> **Équipe NIGHT SHIFT** — Conçue selon les référentiels **OWASP Web Top 10** et **OWASP Top 10 for LLM Applications** (2 Cybersécurité · 1 Data/IA · 1 DevOps).
 
 ## 1. Défense en Profondeur (Couche par Couche)
 
@@ -14,7 +14,7 @@
 | **Protection SSML Audio** | Échappement XML/SSML strict + sanitisation sur `/api/tts` pour neutraliser toute injection de balises `<speak>`/`<voice>` dans le moteur neural. | `src/app/api/tts/route.ts` |
 | **Conteneur DevOps** | Image Docker multi-stage Alpine exécutée en **utilisateur non-root (`nextjs:1001`)**, `no-new-privileges:true`, `HEALTHCHECK` intégré. | `Dockerfile`, `docker-compose.yml` |
 
-## 2. Exécuter l'audit automatisé (36+ tests fonctionnels & pentest)
+## 2. Exécuter l'audit automatisé (38 tests fonctionnels & cybersécurité)
 
 ```bash
 npm run test:all
