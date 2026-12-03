@@ -20,6 +20,8 @@ import {
   Thermometer,
   Wind,
   Layers,
+  Play,
+  Pause,
 } from "lucide-react";
 import type {
   ChameleonArchetype,
@@ -358,9 +360,21 @@ export function ProductGallery({
     inside: boolean;
   }>({ x: 50, y: 50, inside: false });
 
-  // 360° Drag-to-Spin state
-  const dragStartRef = useRef<{ x: number; startIndex: number } | null>(null);
+  // 360° Drag-to-Spin + Auto-Turntable state
+  const dragStartRef = useRef<{ x: number; startIndex: number; pointerId: number } | null>(null);
   const [isDraggingSpin, setIsDraggingSpin] = useState<boolean>(false);
+  const [isAutoSpinning, setIsAutoSpinning] = useState<boolean>(false);
+
+  // Auto-spin turntable timer when in 360° mode
+  useEffect(() => {
+    if (studioMode !== "spin" || !isAutoSpinning || isDraggingSpin || reducedMotion || safeImages.length <= 1) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % safeImages.length);
+    }, 650);
+    return () => window.clearInterval(timer);
+  }, [studioMode, isAutoSpinning, isDraggingSpin, reducedMotion, safeImages.length]);
 
   // Floating glass dock cursor-following & active-item auto-centering refs
   const dockRef = useRef<HTMLDivElement | null>(null);
@@ -499,7 +513,7 @@ export function ProductGallery({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [zoomOpen, handlePrev, handleNext]);
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const rect = stageRef.current?.getBoundingClientRect();
     if (!rect) return;
     const x = Math.max(
@@ -515,8 +529,8 @@ export function ProductGallery({
     if (studioMode === "spin" && dragStartRef.current && safeImages.length > 1) {
       const deltaPx = e.clientX - dragStartRef.current.x;
       const stepPx = Math.max(
-        26,
-        Math.floor(rect.width / (safeImages.length * 1.35))
+        18,
+        Math.floor(rect.width / (safeImages.length * 1.6))
       );
       const indexShift = Math.round(deltaPx / stepPx);
       const nextIdx =
@@ -531,11 +545,30 @@ export function ProductGallery({
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (studioMode !== "spin") return;
-    dragStartRef.current = { x: e.clientX, startIndex: activeIndex };
+    // Don't hijack clicks on buttons or range slider inside the stage
+    if ((e.target as HTMLElement).closest("button, input")) return;
+    setIsAutoSpinning(false);
+    dragStartRef.current = {
+      x: e.clientX,
+      startIndex: activeIndex,
+      pointerId: e.pointerId,
+    };
     setIsDraggingSpin(true);
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore if pointer capture is unsupported
+    }
   };
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (e?: React.PointerEvent<HTMLDivElement>) => {
+    if (e && dragStartRef.current) {
+      try {
+        e.currentTarget.releasePointerCapture(dragStartRef.current.pointerId);
+      } catch {
+        // Ignore
+      }
+    }
     dragStartRef.current = null;
     setIsDraggingSpin(false);
   };
@@ -587,13 +620,14 @@ export function ProductGallery({
       ==================================================================== */}
       <div
         ref={stageRef}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={() => {
+        onPointerMove={handlePointerMove}
+        onPointerLeave={() => {
           setCursorPos((p) => ({ ...p, inside: false }));
-          handlePointerUp();
+          if (!isDraggingSpin) handlePointerUp();
         }}
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
         className={cn(
           "hc-card group relative aspect-[4/3] w-full overflow-hidden border select-none transition-colors duration-500",
           isBike && "border-[#263844] bg-[#0F1820]",
@@ -601,7 +635,9 @@ export function ProductGallery({
           isSocks &&
             "border-[#E2E8F0] bg-gradient-to-br from-[#F8FAFC] via-[#EEF2FF] to-[#F5F4F5]",
           studioMode === "spin" &&
-            (isDraggingSpin ? "cursor-grabbing" : "cursor-grab"),
+            (isDraggingSpin
+              ? "cursor-grabbing touch-none"
+              : "cursor-grab touch-none"),
           studioMode === "loupe" && "cursor-crosshair"
         )}
       >
@@ -688,6 +724,7 @@ export function ProductGallery({
                   onClick={() => {
                     setStudioMode("spin");
                     setActiveHotspotId(null);
+                    setIsAutoSpinning(!reducedMotion);
                   }}
                   className={cn(
                     "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 font-bold transition-colors sm:px-2.5 cursor-pointer",
@@ -696,7 +733,13 @@ export function ProductGallery({
                       : "text-white/80 hover:bg-white/15 hover:text-white"
                   )}
                 >
-                  <RotateCw className="h-3 w-3" aria-hidden="true" />
+                  <RotateCw
+                    className={cn(
+                      "h-3 w-3",
+                      studioMode === "spin" && isAutoSpinning && "animate-spin"
+                    )}
+                    aria-hidden="true"
+                  />
                   <span>360°</span>
                 </button>
               )}
@@ -928,12 +971,52 @@ export function ProductGallery({
               />
             )}
 
-            {/* 360° Orbital Scrubber Indicator */}
-            {studioMode === "spin" && !zenMode && (
-              <div className="pointer-events-none absolute right-0 bottom-16 left-0 z-20 flex justify-center">
-                <div className="inline-flex items-center gap-2 rounded-full bg-[#001018]/85 px-4 py-1.5 text-xs font-bold text-white shadow-md backdrop-blur-md">
-                  <RotateCw className="h-3.5 w-3.5 text-[#FFCD4E]" />
-                  <span>Glissez horizontalement • Rotation {spinDegrees}°</span>
+            {/* Interactive 360° Orbital Turntable HUD (Auto-Play + Slider + Drag) */}
+            {studioMode === "spin" && !zenMode && safeImages.length > 1 && (
+              <div
+                onPointerDown={(e) => e.stopPropagation()}
+                className="absolute right-3 bottom-15 left-3 z-30 flex justify-center sm:bottom-16"
+              >
+                <div className="flex items-center gap-2.5 rounded-full border border-white/15 bg-[#001018]/90 px-3 py-1.5 text-xs font-bold text-white shadow-xl backdrop-blur-md">
+                  <button
+                    type="button"
+                    onClick={() => setIsAutoSpinning((v) => !v)}
+                    aria-label={
+                      isAutoSpinning
+                        ? "Mettre en pause la rotation 360°"
+                        : "Lancer la rotation automatique 360°"
+                    }
+                    className="inline-flex h-6 items-center gap-1 rounded-full bg-[#3643BA] px-2.5 text-[10px] font-extrabold text-white transition-colors hover:bg-[#5261E0] cursor-pointer"
+                  >
+                    {isAutoSpinning ? (
+                      <>
+                        <Pause className="h-3 w-3" />
+                        <span>Pause</span>
+                      </>
+                    ) : (
+                      <>
+                        <Play className="h-3 w-3" />
+                        <span>Tourner</span>
+                      </>
+                    )}
+                  </button>
+
+                  <input
+                    type="range"
+                    min={0}
+                    max={safeImages.length - 1}
+                    value={activeIndex}
+                    onChange={(e) => {
+                      setIsAutoSpinning(false);
+                      setActiveIndex(Number(e.target.value));
+                    }}
+                    aria-label="Angle de rotation 360 degrés"
+                    className="h-1.5 w-24 cursor-ew-resize accent-[#FFCD4E] sm:w-36"
+                  />
+
+                  <span className="min-w-[38px] text-right font-mono text-[11px] font-extrabold text-[#FFCD4E] tabular-nums">
+                    {spinDegrees}°
+                  </span>
                 </div>
               </div>
             )}
