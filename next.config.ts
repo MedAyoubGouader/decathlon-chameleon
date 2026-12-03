@@ -13,7 +13,8 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com data:",
       "img-src 'self' https://contents.mediadecathlon.com https://cdn.decathlon-share.com data: blob:",
-      "connect-src 'self'",
+      "media-src 'self' blob:",
+      "connect-src 'self' blob:",
       "frame-ancestors 'self'",
       "base-uri 'self'",
       "form-action 'self'",
@@ -23,6 +24,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  serverExternalPackages: ["msedge-tts"],
   images: {
     unoptimized: true,
     remotePatterns: [

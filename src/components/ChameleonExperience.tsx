@@ -27,6 +27,7 @@ import { SecondLifeCard } from "./ecosystem/SecondLifeCard";
 import { SmartReviewsSection } from "./ecosystem/SmartReviewsSection";
 import { ChameleonAccessBar } from "./accessibility/ChameleonAccessBar";
 import { MorphingCopilot } from "./copilot/MorphingCopilot";
+import { playNaturalAudio, stopNaturalAudio } from "@/lib/natural-audio";
 
 function getDefaultTerrain(product: SmartProduct): TerrainPreset {
   if (product.dna.archetype === "pro-tech-bike") return "gravel-dry";
@@ -105,7 +106,7 @@ export function ChameleonExperience() {
     setReviewFilter("all");
     setSecondLifeHighlighted(false);
     if (typeof window !== "undefined") {
-      window.speechSynthesis?.cancel();
+      stopNaturalAudio();
       setA11y((prev) =>
         prev.audioPlaying ? { ...prev, audioPlaying: false } : prev
       );
@@ -124,32 +125,22 @@ export function ChameleonExperience() {
 
   const activeAudioScript = product.adaptiveCopy[level].audioNarrative;
 
-  // Toggle narrative Web Speech audio from header banner too
+  // Toggle natural studio French voice audio from header banner
   const handleToggleAudio = useCallback(() => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-      showToast(
-        "morph",
-        "La synthèse vocale n'est pas prise en charge par ce navigateur."
-      );
-      return;
-    }
-
     if (a11y.audioPlaying) {
-      window.speechSynthesis.cancel();
+      stopNaturalAudio();
       setA11y((prev) => ({ ...prev, audioPlaying: false }));
       return;
     }
 
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(activeAudioScript);
-    utterance.lang = "fr-FR";
-    utterance.rate = 1.02;
-    utterance.onend = () =>
-      setA11y((prev) => ({ ...prev, audioPlaying: false }));
-    utterance.onerror = () =>
-      setA11y((prev) => ({ ...prev, audioPlaying: false }));
     setA11y((prev) => ({ ...prev, audioPlaying: true }));
-    window.speechSynthesis.speak(utterance);
+    void playNaturalAudio(activeAudioScript, {
+      onEnd: () => setA11y((prev) => ({ ...prev, audioPlaying: false })),
+      onError: () => {
+        setA11y((prev) => ({ ...prev, audioPlaying: false }));
+        showToast("morph", "Lecture audio temporairement indisponible.");
+      },
+    });
   }, [a11y.audioPlaying, activeAudioScript, showToast]);
 
   const handleOpenSecondLife = useCallback(() => {

@@ -17,6 +17,7 @@ import {
   Play,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { playNaturalAudio, stopNaturalAudio } from "@/lib/natural-audio";
 import {
   DEFAULT_A11Y_STATE,
   type AccessibilityState,
@@ -74,24 +75,13 @@ export function ChameleonAccessBar({
   ]);
 
   const stopSpeech = useCallback(() => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
+    stopNaturalAudio();
     if (a11yRef.current.audioPlaying) {
       onChangeRef.current({ ...a11yRef.current, audioPlaying: false });
     }
   }, []);
 
   const startSpeech = useCallback(() => {
-    if (
-      typeof window === "undefined" ||
-      !("speechSynthesis" in window) ||
-      typeof window.SpeechSynthesisUtterance === "undefined"
-    ) {
-      setSpeechError("Synthèse vocale non prise en charge sur ce navigateur.");
-      return;
-    }
-
     const textToRead = audioScript.trim();
     if (!textToRead) {
       setSpeechError("Aucun script audio disponible pour ce produit.");
@@ -99,44 +89,20 @@ export function ChameleonAccessBar({
     }
 
     setSpeechError(null);
-    window.speechSynthesis.cancel();
-
-    const utterance = new window.SpeechSynthesisUtterance(textToRead);
-    utterance.lang = "fr-FR";
-    utterance.rate = 1.0;
-    utterance.pitch = 1.0;
-
-    // Pick best available French voice if loaded
-    const voices = window.speechSynthesis.getVoices();
-    const frenchVoice =
-      voices.find(
-        (v) =>
-          v.lang.toLowerCase().startsWith("fr") &&
-          /google|natural|denise|henri|thomas|amelie/i.test(v.name)
-      ) ?? voices.find((v) => v.lang.toLowerCase().startsWith("fr"));
-
-    if (frenchVoice) {
-      utterance.voice = frenchVoice;
-    }
-
-    utterance.onstart = () => {
-      onChangeRef.current({ ...a11yRef.current, audioPlaying: true });
-    };
-
-    utterance.onend = () => {
-      onChangeRef.current({ ...a11yRef.current, audioPlaying: false });
-    };
-
-    utterance.onerror = (event) => {
-      // Ignore expected "interrupted" or "canceled" events triggered by stopSpeech
-      if (event.error !== "canceled" && event.error !== "interrupted") {
-        setSpeechError("Impossible de démarrer la lecture vocale.");
-      }
-      onChangeRef.current({ ...a11yRef.current, audioPlaying: false });
-    };
-
     onChangeRef.current({ ...a11yRef.current, audioPlaying: true });
-    window.speechSynthesis.speak(utterance);
+
+    void playNaturalAudio(textToRead, {
+      onStart: () => {
+        onChangeRef.current({ ...a11yRef.current, audioPlaying: true });
+      },
+      onEnd: () => {
+        onChangeRef.current({ ...a11yRef.current, audioPlaying: false });
+      },
+      onError: () => {
+        setSpeechError("Impossible de démarrer la lecture vocale.");
+        onChangeRef.current({ ...a11yRef.current, audioPlaying: false });
+      },
+    });
   }, [audioScript]);
 
   const toggleAudio = useCallback(() => {
@@ -150,9 +116,7 @@ export function ChameleonAccessBar({
   // Stop speech cleanly if audioScript changes while playing or on unmount
   useEffect(() => {
     return () => {
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
+      stopNaturalAudio();
     };
   }, []);
 
@@ -211,9 +175,7 @@ export function ChameleonAccessBar({
   };
 
   const handleReset = () => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
+    stopNaturalAudio();
     setSpeechError(null);
     onChange({ ...DEFAULT_A11Y_STATE });
   };
