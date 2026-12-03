@@ -360,12 +360,107 @@ export function ProductGallery({
   const dragStartRef = useRef<{ x: number; startIndex: number } | null>(null);
   const [isDraggingSpin, setIsDraggingSpin] = useState<boolean>(false);
 
+  // Floating glass dock cursor-following & active-item auto-centering refs
+  const dockRef = useRef<HTMLDivElement | null>(null);
+  const dockItemRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const dockTargetScrollRef = useRef<number | null>(null);
+  const dockRafRef = useRef<number | null>(null);
+  const [dockCursorX, setDockCursorX] = useState<number | null>(null);
+
   useEffect(() => {
     setActiveIndex(0);
     setActiveHotspotId(null);
     setStudioMode("hotspots");
     setTentSky("dawn");
   }, [selectedModelId, images.length, productName]);
+
+  // Smoothly center the active pill in the bottom dock whenever activeIndex changes
+  useEffect(() => {
+    const container = dockRef.current;
+    const activeBtn = dockItemRefs.current[activeIndex];
+    if (!container || !activeBtn) return;
+    if (dockRafRef.current) {
+      cancelAnimationFrame(dockRafRef.current);
+      dockRafRef.current = null;
+    }
+    dockTargetScrollRef.current = null;
+    const targetLeft =
+      activeBtn.offsetLeft -
+      container.clientWidth / 2 +
+      activeBtn.clientWidth / 2;
+    container.scrollTo({
+      left: Math.max(0, targetLeft),
+      behavior: reducedMotion ? "auto" : "smooth",
+    });
+  }, [activeIndex, reducedMotion, safeImages.length]);
+
+  useEffect(() => {
+    return () => {
+      if (dockRafRef.current) cancelAnimationFrame(dockRafRef.current);
+    };
+  }, []);
+
+  const handleDockMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const container = dockRef.current;
+    if (!container) return;
+    const rect = container.getBoundingClientRect();
+    const relX = e.clientX - rect.left;
+    setDockCursorX(relX);
+
+    const maxScroll = container.scrollWidth - container.clientWidth;
+    if (maxScroll <= 2) return;
+
+    // Normalize with a 12% dead-zone margin on left & right edges so first/last pills are easily reachable
+    const pad = rect.width * 0.12;
+    const ratio = Math.max(
+      0,
+      Math.min(1, (relX - pad) / Math.max(1, rect.width - pad * 2))
+    );
+    dockTargetScrollRef.current = ratio * maxScroll;
+
+    if (reducedMotion) {
+      container.scrollLeft = dockTargetScrollRef.current;
+      return;
+    }
+
+    if (dockRafRef.current === null) {
+      const animateScroll = () => {
+        const el = dockRef.current;
+        const target = dockTargetScrollRef.current;
+        if (!el || target === null) {
+          dockRafRef.current = null;
+          return;
+        }
+        const diff = target - el.scrollLeft;
+        if (Math.abs(diff) < 0.75) {
+          el.scrollLeft = target;
+          dockRafRef.current = null;
+          return;
+        }
+        el.scrollLeft += diff * 0.16;
+        dockRafRef.current = requestAnimationFrame(animateScroll);
+      };
+      dockRafRef.current = requestAnimationFrame(animateScroll);
+    }
+  };
+
+  const handleDockMouseLeave = () => {
+    setDockCursorX(null);
+    dockTargetScrollRef.current = null;
+    if (dockRafRef.current) {
+      cancelAnimationFrame(dockRafRef.current);
+      dockRafRef.current = null;
+    }
+  };
+
+  const handleDockWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    const container = dockRef.current;
+    if (!container) return;
+    const maxScroll = container.scrollWidth - container.clientWidth;
+    if (maxScroll <= 2) return;
+    e.preventDefault();
+    container.scrollLeft += e.deltaY + e.deltaX;
+  };
 
   const currentUrl = safeImages[activeIndex] ?? "";
   const isCurrentBroken = !currentUrl || Boolean(failedUrls[currentUrl]);
@@ -843,66 +938,87 @@ export function ProductGallery({
           </div>
         )}
 
-        {/* FLOATING BOTTOM GLASS STORY DOCK (REPLACES CLASSIC THUMBNAIL STRIP!) */}
+        {/* FLOATING BOTTOM GLASS STORY DOCK (CURSOR-FOLLOWING GLIDE + AUTO-CENTER ACTIVE PILL) */}
         {safeImages.length > 1 && (
-          <div className="absolute right-3 bottom-3 left-3 z-30 flex items-center justify-between gap-2 rounded-full bg-[#001018]/82 px-2 py-1.5 text-white shadow-xl backdrop-blur-md">
+          <div
+            onPointerDown={(e) => e.stopPropagation()}
+            className="absolute right-3 bottom-3 left-3 z-30 flex items-center justify-between gap-2 overflow-hidden rounded-full bg-[#001018]/86 px-2 py-1.5 text-white shadow-xl backdrop-blur-md"
+          >
             <button
               type="button"
               onClick={handlePrev}
               aria-label="Angle précédent"
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-[#3643BA] cursor-pointer"
+              className="relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-[#3643BA] cursor-pointer"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
 
-            <div
-              role="listbox"
-              aria-label="Angles et vues du produit"
-              className="flex items-center gap-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            >
-              {safeImages.map((imgUrl, idx) => {
-                const isActive = idx === activeIndex;
-                const label = angleLabels[idx] ?? `Vue ${idx + 1}`;
-                return (
-                  <button
-                    key={`${imgUrl.slice(0, 48)}-${idx}`}
-                    type="button"
-                    role="option"
-                    aria-selected={isActive}
-                    onClick={() => {
-                      setActiveIndex(idx);
-                      if (idx !== 0) setActiveHotspotId(null);
-                    }}
-                    className={cn(
-                      "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold transition-all cursor-pointer",
-                      isActive
-                        ? "bg-[#3643BA] text-white shadow-xs"
-                        : "text-white/75 hover:bg-white/15 hover:text-white"
-                    )}
-                  >
-                    <span className="h-4 w-4 overflow-hidden rounded-full border border-white/30 bg-white">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={imgUrl}
-                        alt=""
-                        aria-hidden="true"
-                        onError={() => handleMarkFailed(imgUrl)}
-                        className="h-full w-full object-cover"
-                      />
-                    </span>
-                    <span className={isActive ? "inline" : "hidden sm:inline"}>
-                      {label}
-                    </span>
-                  </button>
-                );
-              })}
+            <div className="relative min-w-0 flex-1 overflow-hidden">
+              {/* Subtle cursor-following spotlight halo */}
+              {dockCursorX !== null && !reducedMotion && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 w-28 -translate-x-1/2 rounded-full bg-[#5261E0]/25 blur-md transition-opacity"
+                  style={{ left: `${dockCursorX}px` }}
+                />
+              )}
+
+              <div
+                ref={dockRef}
+                role="listbox"
+                aria-label="Angles et vues du produit"
+                onMouseMove={handleDockMouseMove}
+                onMouseLeave={handleDockMouseLeave}
+                onWheel={handleDockWheel}
+                className="relative flex items-center gap-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
+                {safeImages.map((imgUrl, idx) => {
+                  const isActive = idx === activeIndex;
+                  const label = angleLabels[idx] ?? `Vue ${idx + 1}`;
+                  return (
+                    <button
+                      key={`${imgUrl.slice(0, 48)}-${idx}`}
+                      ref={(el) => {
+                        dockItemRefs.current[idx] = el;
+                      }}
+                      type="button"
+                      role="option"
+                      aria-selected={isActive}
+                      onClick={() => {
+                        setActiveIndex(idx);
+                        if (idx !== 0) setActiveHotspotId(null);
+                      }}
+                      className={cn(
+                        "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold transition-all cursor-pointer",
+                        isActive
+                          ? "bg-[#3643BA] text-white shadow-xs ring-1 ring-white/30"
+                          : "text-white/75 hover:bg-white/15 hover:text-white"
+                      )}
+                    >
+                      <span className="h-4 w-4 overflow-hidden rounded-full border border-white/30 bg-white">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={imgUrl}
+                          alt=""
+                          aria-hidden="true"
+                          onError={() => handleMarkFailed(imgUrl)}
+                          className="h-full w-full object-cover"
+                        />
+                      </span>
+                      <span className={isActive ? "inline" : "hidden sm:inline"}>
+                        {label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <button
               type="button"
               onClick={handleNext}
               aria-label="Angle suivant"
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-[#3643BA] cursor-pointer"
+              className="relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-[#3643BA] cursor-pointer"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
