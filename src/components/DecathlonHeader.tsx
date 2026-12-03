@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import type { SmartProduct } from "@/types/product";
 import { cn } from "@/lib/cn";
+import { DecathlonLogo } from "@/components/ui/DecathlonLogo";
 
 export interface CartItem {
   id: string;
@@ -64,38 +65,9 @@ export function DecathlonHeader({
   return (
     <header className="sticky top-0 z-40 border-b border-[#D9DDE1] bg-white/95 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-        {/* Official Decathlon L'Orbit Inspired Logo Mark */}
-        <div
-          className="flex shrink-0 items-center gap-2.5"
-          aria-label="Decathlon — Le sport, adapté à vous"
-        >
-          <svg
-            width="32"
-            height="32"
-            viewBox="0 0 40 40"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            aria-hidden="true"
-            className="shrink-0"
-          >
-            <rect width="40" height="40" rx="8" fill="#3643BA" />
-            <path
-              d="M11 26.5C11 19.5 16.5 13 24.5 13C28 13 30.5 14.8 30.5 17.8C30.5 22.8 24.2 27.5 16.5 27.5C13.6 27.5 11.8 26.9 11 26.5Z"
-              stroke="#FFFFFF"
-              strokeWidth="3.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <circle cx="24.5" cy="18.2" r="2.6" fill="#FFCD4E" />
-          </svg>
-          <div className="leading-none">
-            <span className="font-[family-name:var(--font-jakarta)] text-[18px] font-extrabold tracking-tight text-[#3643BA]">
-              DECATHLON
-            </span>
-            <p className="mt-0.5 hidden text-[11px] font-medium text-[#595959] sm:block">
-              Le sport, adapté à vous
-            </p>
-          </div>
+        {/* Official Decathlon L'Orbit + Wordmark Logo */}
+        <div className="flex shrink-0 flex-col justify-center">
+          <DecathlonLogo color="#3643BA" height={24} className="shrink-0" />
         </div>
 
         {/* Center: Clean Segmented Product Switcher */}

@@ -28,6 +28,7 @@ import { SmartReviewsSection } from "./ecosystem/SmartReviewsSection";
 import { ChameleonAccessBar } from "./accessibility/ChameleonAccessBar";
 import { MorphingCopilot } from "./copilot/MorphingCopilot";
 import { playNaturalAudio, stopNaturalAudio } from "@/lib/natural-audio";
+import { DecathlonLogo } from "@/components/ui/DecathlonLogo";
 
 function getDefaultTerrain(product: SmartProduct): TerrainPreset {
   if (product.dna.archetype === "pro-tech-bike") return "gravel-dry";
@@ -419,11 +420,8 @@ export function ChameleonExperience() {
       <footer className="border-t border-[#D9DDE1] bg-[#142129] text-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 sm:px-6 md:flex-row md:items-center md:justify-between">
           <div>
-            <p className="font-[family-name:var(--font-jakarta)] text-base font-extrabold tracking-tight">
-              DECATHLON <span className="text-[#FFCD4E]">•</span> Le sport,
-              adapté à chacun
-            </p>
-            <p className="mt-1 text-xs text-[#D9DDE1]">
+            <DecathlonLogo color="#FFFFFF" height={22} />
+            <p className="mt-2 text-xs text-[#D9DDE1]">
               Faire bouger les gens grâce aux merveilles du sport • Retrait 1h
               en magasin &amp; Ateliers certifiés
             </p>
