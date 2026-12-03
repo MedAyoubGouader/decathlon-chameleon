@@ -360,13 +360,10 @@ export function TentBasecampView({
         <div className="flex flex-wrap items-center gap-3">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#029E73] px-3.5 py-1 text-xs font-extrabold tracking-wider text-white uppercase">
             <Mountain className="h-3.5 w-3.5" aria-hidden="true" />
-            Mode « Basecamp Outdoor Quechua »
+            QUECHUA Fresh&amp;Black
           </span>
           <span className="text-xs font-semibold text-sky-100">
-            Simulation météo & montage chrono • Complexité{" "}
-            <strong className="text-white">
-              {product.dna.complexityScore}/100
-            </strong>
+            Conçue pour dormir au frais et au noir en camping &amp; bivouac
           </span>
         </div>
 

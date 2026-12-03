@@ -343,13 +343,10 @@ export function SocksQuickBuyView({
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#3643BA] px-3 py-1 text-xs font-extrabold tracking-wide text-white uppercase">
             <Zap className="h-3.5 w-3.5" aria-hidden="true" />
-            Mode « Essentiel / Quick-Buy Confort »
+            Essentiel Sport
           </span>
           <span className="text-xs font-semibold text-[#595959]">
-            Parcours express 15 secondes • Complexité produit{" "}
-            <strong className="text-[#001018]">
-              {product.dna.complexityScore}/100
-            </strong>
+            Lot économique • Retrait 1h en magasin
           </span>
         </div>
         <div className="flex items-center gap-2 text-xs font-bold text-[#006F43]">
