@@ -1,0 +1,17 @@
+services:
+  decathlon-morph:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: decathlon-morph-chameleon
+    ports:
+      - "3000:3000"
+    env_file:
+      - path: .env.local
+        required: false
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    read_only: false

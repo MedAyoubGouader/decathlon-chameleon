@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+:root {
+  /* Decathlon Vitamin Play Official Tokens (--vp-*) */
+  --vp-cobalt-010: #F5F4F5;
+  --vp-cobalt-050: #E3E6FC;
+  --vp-cobalt-400: #5261E0;
+  --vp-cobalt-500: #3643BA;
+  --vp-cobalt-600: #313DAA;
+  --vp-cobalt-700: #262F82;
+  --vp-cobalt-800: #1E2567;
+  --vp-cobalt-900: #171C4F;
+
+  --vp-blue-400: #007DBC;
+  --vp-blue-500: #00689D;
+  --vp-blue-700: #012B49;
+
+  --vp-white: #FFFFFF;
+  --vp-grey-050: #F7F8F9;
+  --vp-grey-100: #EFF1F3;
+  --vp-grey-200: #D9DDE1;
+  --vp-grey-500: #687787;
+  --vp-grey-600: #595959;
+  --vp-grey-700: #344450;
+  --vp-grey-800: #1A2A34;
+  --vp-grey-900: #142129;
+  --vp-grey-950: #001018;
+
+  --vp-red-400: #D70321;
+  --vp-red-500: #AB0009;
+  --vp-gold-400: #FFCD4E;
+  --vp-gold-500: #E5A500;
+  --vp-green-400: #02BE8A;
+  --vp-green-500: #029E73;
+  --vp-green-700: #006F43;
+
+  --font-jakarta: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --font-inter: "Inter", system-ui, -apple-system, sans-serif;
+  --font-atkinson: "Atkinson Hyperlegible", "Inter", system-ui, sans-serif;
+  --font-display: var(--font-jakarta);
+  --font-body: var(--font-inter);
+}
+
+@theme inline {
+  --color-vp-cobalt: var(--vp-cobalt-500);
+  --color-vp-cobalt-hover: var(--vp-cobalt-600);
+  --color-vp-cobalt-active: var(--vp-cobalt-700);
+  --color-vp-cobalt-soft: var(--vp-cobalt-050);
+  --color-vp-surface: var(--vp-cobalt-010);
+  --color-vp-red: var(--vp-red-400);
+  --color-vp-gold: var(--vp-gold-400);
+  --color-vp-green: var(--vp-green-400);
+  --color-vp-green-dark: var(--vp-green-700);
+  --color-vp-ink: var(--vp-grey-950);
+  --color-vp-muted: var(--vp-grey-600);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--vp-white);
+  color: var(--vp-grey-950);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Signature Decathlon Vitamin Play Sharp-meets-Pill utilities */
+.vp-pill {
+  border-radius: 999px;
+}
+.vp-sharp {
+  border-radius: 0px;
+}
+
+/* Accessibility Adaptive Modes */
+html.a11y-dyslexia body {
+  font-family: var(--font-atkinson), "Comic Sans MS", system-ui, sans-serif !important;
+  letter-spacing: 0.04em;
+  word-spacing: 0.14em;
+  line-height: 1.8 !important;
+}
+
+html.a11y-large-text {
+  font-size: 118%;
+}
+
+html.a11y-high-contrast {
+  --vp-cobalt-500: #0018A8;
+  --vp-cobalt-010: #FFFFFF;
+  --vp-grey-050: #FFFFFF;
+  --vp-grey-600: #111111;
+}
+
+html.a11y-high-contrast body {
+  background: #FFFFFF !important;
+  color: #000000 !important;
+}
+
+html.a11y-high-contrast .hc-card {
+  border: 2px solid #000000 !important;
+  background: #FFFFFF !important;
+  color: #000000 !important;
+}
+
+html.a11y-reduced-motion *,
+html.a11y-reduced-motion *::before,
+html.a11y-reduced-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Focus visible WCAG AAA ring */
+:focus-visible {
+  outline: 3px solid var(--vp-cobalt-500);
+  outline-offset: 2px;
+}
+
+/* Diagonal strikethrough for out-of-stock Vitamin size swatches */
+.vp-size-oos {
+  position: relative;
+  overflow: hidden;
+}
+.vp-size-oos::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top left,
+    transparent calc(50% - 1px),
+    #b6bfc7 50%,
+    transparent calc(50% + 1px)
+  );
+  pointer-events: none;
+}
