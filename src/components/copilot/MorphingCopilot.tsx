@@ -510,15 +510,17 @@ export function MorphingCopilot({
 
   const quickScenarios = useMemo(() => getProductScenarios(product), [product]);
 
-  // Reset conversation cleanly when switching to a different product
+  // Preserve FULL conversation context across product switches!
+  // Only show a gentle banner noting the active product changed.
   useEffect(() => {
     if (prevProductSlugRef.current !== product.slug) {
       prevProductSlugRef.current = product.slug;
-      setMessages([]);
       setErrorMsg(null);
-      setLastMorphBanner(null);
+      if (messages.length > 0) {
+        setLastMorphBanner(`Fiche active : ${product.name} (contexte conservé)`);
+      }
     }
-  }, [product.slug]);
+  }, [product.slug, product.name, messages.length]);
 
   // Auto-scroll to bottom on new messages
   useEffect(() => {
@@ -572,12 +574,19 @@ export function MorphingCopilot({
       setIsLoading(true);
 
       try {
+        const recentHistory = messages.slice(-10).map((m) => ({
+          role: m.role,
+          content: m.content.slice(0, 1200),
+          productSlug: m.productSlug,
+        }));
+
         const payload: CopilotRequestPayload = {
           productSlug: product.slug,
           message: trimmed,
           currentLevel,
           currentTerrain,
           selectedSize,
+          history: recentHistory,
         };
 
         const response = await fetch("/api/copilot", {
@@ -590,7 +599,7 @@ export function MorphingCopilot({
 
         if (!response.ok && !data.reply) {
           throw new Error(
-            "Le Co-Pilot Morph IA est momentanément indisponible."
+            "Le Coach Sportif IA est momentanément indisponible."
           );
         }
 
@@ -618,15 +627,18 @@ export function MorphingCopilot({
             hour: "2-digit",
             minute: "2-digit",
           }),
+          productSlug: product.slug,
           verdict: data.verdict,
           actions: safeActions,
+          redirects: data.redirects,
+          followUps: data.followUps,
           security: data.security,
         };
 
         setMessages((prev) => [...prev, assistantMessage]);
       } catch {
         setErrorMsg(
-          "Impossible de contacter le Co-Pilot Morph IA. Vérifiez votre connexion et réessayez."
+          "Impossible de contacter le Coach Sportif IA. Vérifiez votre connexion et réessayez."
         );
       } finally {
         setIsLoading(false);
@@ -636,6 +648,7 @@ export function MorphingCopilot({
       currentLevel,
       currentTerrain,
       isLoading,
+      messages,
       onExecuteActions,
       product.slug,
       selectedSize,
@@ -922,6 +935,86 @@ export function MorphingCopilot({
                             </div>
                           </div>
                         )}
+
+                        {/* 2b. Clickable Product Redirect Cards */}
+                        {msg.redirects && msg.redirects.length > 0 && (
+                          <div className="mt-3 space-y-2">
+                            <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#595959]">
+                              Accès rapide produit Decathlon
+                            </p>
+                            {msg.redirects.map((card) => {
+                              const isCurrent = card.slug === product.slug;
+                              return (
+                                <button
+                                  key={card.slug}
+                                  type="button"
+                                  onClick={() =>
+                                    onExecuteActions([
+                                      {
+                                        type: "SWITCH_PRODUCT",
+                                        value: card.slug,
+                                        label: `Redirection vers ${card.brand}`,
+                                      },
+                                    ])
+                                  }
+                                  className={cn(
+                                    "flex w-full items-center gap-3 border p-2.5 text-left transition-all cursor-pointer",
+                                    isCurrent
+                                      ? "border-[#3643BA] bg-[#E3E6FC]/45"
+                                      : "border-[#D9DDE1] bg-[#F7F8F9] hover:border-[#3643BA] hover:bg-white"
+                                  )}
+                                >
+                                  {card.image && (
+                                    // eslint-disable-next-line @next/next/no-img-element
+                                    <img
+                                      src={card.image}
+                                      alt={card.name}
+                                      className="h-12 w-12 shrink-0 border border-[#EFF1F3] bg-white object-contain p-1"
+                                    />
+                                  )}
+                                  <div className="min-w-0 flex-1">
+                                    <div className="flex items-center justify-between gap-2">
+                                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#3643BA]">
+                                        {card.brand}
+                                      </span>
+                                      <span className="text-xs font-black text-[#001018] tabular-nums">
+                                        {card.price.toFixed(2).replace(".", ",")} €
+                                      </span>
+                                    </div>
+                                    <p className="truncate text-xs font-bold text-[#001018]">
+                                      {card.name}
+                                    </p>
+                                    <p className="truncate text-[10px] text-[#595959]">
+                                      {card.tagline}
+                                    </p>
+                                  </div>
+                                  <span className="shrink-0 rounded-full bg-[#3643BA] px-2.5 py-1 text-[10px] font-bold text-white">
+                                    {isCurrent ? "Actif" : "Voir →"}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+
+                        {/* 2c. Contextual Follow-Up Chips */}
+                        {msg.followUps &&
+                          msg.followUps.length > 0 &&
+                          msg.id === messages[messages.length - 1]?.id &&
+                          !isLoading && (
+                            <div className="mt-3 flex flex-wrap gap-1.5">
+                              {msg.followUps.map((q) => (
+                                <button
+                                  key={q}
+                                  type="button"
+                                  onClick={() => void sendMessage(q)}
+                                  className="rounded-full border border-[#3643BA]/30 bg-[#E3E6FC]/40 px-3 py-1 text-[11px] font-semibold text-[#1E2567] transition-colors hover:bg-[#3643BA] hover:text-white cursor-pointer"
+                                >
+                                  {q}
+                                </button>
+                              ))}
+                            </div>
+                          )}
 
                         {/* 3. Expandable Cyber Shield & AI Telemetry Footer */}
                         {msg.security && (

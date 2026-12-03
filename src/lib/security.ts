@@ -29,6 +29,12 @@ const productSlugSchema = z
   .max(120, "Identifiant produit trop long.")
   .regex(/^[a-z0-9-]+$/i, "Format d'identifiant produit invalide.");
 
+export const copilotHistoryTurnSchema = z.object({
+  role: z.enum(["user", "assistant"]),
+  content: z.string().max(1500),
+  productSlug: productSlugSchema.optional(),
+});
+
 export const copilotRequestSchema = z.object({
   productSlug: productSlugSchema,
   message: z
@@ -41,6 +47,7 @@ export const copilotRequestSchema = z.object({
   selectedSize: z.string().trim().max(32).optional(),
   userHeightCm: z.number().finite().min(100).max(240).optional(),
   userWeightKg: z.number().finite().min(25).max(220).optional(),
+  history: z.array(copilotHistoryTurnSchema).max(16).optional().default([]),
 });
 
 export const adaptRequestSchema = z.object({

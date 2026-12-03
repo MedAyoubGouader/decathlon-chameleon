@@ -37,13 +37,31 @@ export interface CopilotVerdictCard {
   honestWarnings: string[];
 }
 
+export interface ProductRedirectCard {
+  slug: string;
+  name: string;
+  brand: string;
+  price: number;
+  tagline: string;
+  image?: string;
+}
+
+export interface CopilotHistoryTurn {
+  role: "user" | "assistant";
+  content: string;
+  productSlug?: string;
+}
+
 export interface CopilotMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
   timestamp: string;
+  productSlug?: string;
   verdict?: CopilotVerdictCard;
   actions?: CopilotUIAction[];
+  redirects?: ProductRedirectCard[];
+  followUps?: string[];
   security?: SecurityAuditMeta;
 }
 
@@ -55,11 +73,14 @@ export interface CopilotRequestPayload {
   selectedSize?: string;
   userHeightCm?: number;
   userWeightKg?: number;
+  history?: CopilotHistoryTurn[];
 }
 
 export interface CopilotResponsePayload {
   reply: string;
   verdict?: CopilotVerdictCard;
   actions: CopilotUIAction[];
+  redirects?: ProductRedirectCard[];
+  followUps?: string[];
   security: SecurityAuditMeta;
 }
