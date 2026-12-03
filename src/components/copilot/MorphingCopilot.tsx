@@ -21,8 +21,13 @@ import {
   Activity,
   Zap,
   Lock,
+  Volume2,
+  Square,
+  Copy,
+  Check,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { playNaturalAudio, stopNaturalAudio } from "@/lib/natural-audio";
 import type {
   ExpertiseLevel,
   SmartProduct,
@@ -377,19 +382,26 @@ function SecurityTelemetryFooter({
   return (
     <div
       className={cn(
-        "mt-3 border text-[11px]",
+        "mt-3 text-[11px]",
         isThreat
-          ? "border-[#D70321]/60 bg-[#FDECEF]/50"
-          : "border-[#EFF1F3] bg-[#F5F4F5]/70"
+          ? "rounded-xl border border-[#D70321]/60 bg-[#FDECEF]/60"
+          : expanded
+            ? "rounded-xl border border-[#E2E8F0] bg-[#F7F8F9]"
+            : "flex justify-end"
       )}
     >
       <button
         type="button"
         onClick={() => setExpanded((prev) => !prev)}
         aria-expanded={expanded}
-        className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left transition-colors hover:bg-black/[0.03]"
+        className={cn(
+          "flex items-center justify-between gap-2 text-left transition-colors cursor-pointer",
+          isThreat || expanded
+            ? "w-full px-3 py-2 hover:bg-black/[0.03]"
+            : "rounded-full bg-[#F5F4F5] px-2.5 py-1 text-[#595959] hover:bg-[#E6F9F3] hover:text-[#006F43]"
+        )}
       >
-        <span className="flex flex-wrap items-center gap-1.5 font-bold">
+        <span className="flex flex-wrap items-center gap-1.5 font-semibold">
           {isThreat ? (
             <ShieldAlert
               className="h-3.5 w-3.5 shrink-0 text-[#D70321]"
@@ -401,26 +413,32 @@ function SecurityTelemetryFooter({
               aria-hidden="true"
             />
           )}
-          <span
-            className={cn(
-              "rounded-full border px-2 py-0.5 text-[10px] font-extrabold tracking-wide",
-              badgeStyle
-            )}
-          >
-            {security.status}
-          </span>
-          <span className="font-mono text-[10px] text-[#344450]">
-            Risk: {security.riskScore}/100
-          </span>
-          <span className="text-[#687787]">• {security.latencyMs} ms</span>
+          {isThreat ? (
+            <>
+              <span
+                className={cn(
+                  "rounded-full border px-2 py-0.5 text-[10px] font-extrabold tracking-wide",
+                  badgeStyle
+                )}
+              >
+                {security.status}
+              </span>
+              <span className="font-mono text-[10px] text-[#344450]">
+                Risque {security.riskScore}/100
+              </span>
+            </>
+          ) : (
+            <span className="text-[10px] font-bold">
+              Réponse vérifiée • {security.latencyMs} ms
+            </span>
+          )}
         </span>
 
-        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#595959]">
-          <span>Télémétrie</span>
+        <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold opacity-75">
           {expanded ? (
-            <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+            <ChevronUp className="h-3 w-3" aria-hidden="true" />
           ) : (
-            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+            <ChevronDown className="h-3 w-3" aria-hidden="true" />
           )}
         </span>
       </button>
@@ -489,6 +507,83 @@ function SecurityTelemetryFooter({
   );
 }
 
+function renderInlineRichText(text: string): React.ReactNode {
+  const tokens = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
+  return tokens.map((part, idx) => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return (
+        <strong key={idx} className="font-bold text-[#001018]">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
+      return (
+        <em key={idx} className="italic text-[#344450]">
+          {part.slice(1, -1)}
+        </em>
+      );
+    }
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
+}
+
+function FormattedCoachMessage({
+  content,
+  animate,
+}: {
+  content: string;
+  animate: boolean;
+}) {
+  const [visibleChars, setVisibleChars] = useState<number>(
+    animate ? 0 : content.length
+  );
+
+  useEffect(() => {
+    if (!animate) {
+      setVisibleChars(content.length);
+      return;
+    }
+    setVisibleChars(0);
+    const step = Math.max(5, Math.ceil(content.length / 24));
+    const timer = window.setInterval(() => {
+      setVisibleChars((prev) => {
+        if (prev + step >= content.length) {
+          window.clearInterval(timer);
+          return content.length;
+        }
+        return prev + step;
+      });
+    }, 18);
+    return () => window.clearInterval(timer);
+  }, [content, animate]);
+
+  const shownText = content.slice(0, visibleChars);
+  const lines = shownText.split("\n").filter((l) => l.trim().length > 0);
+
+  return (
+    <div className="mt-2.5 space-y-2 text-[13px] leading-relaxed text-[#1A2A34]">
+      {lines.map((rawLine, idx) => {
+        const trimmed = rawLine.trim();
+        const isBullet = trimmed.startsWith("•") || trimmed.startsWith("- ");
+        if (isBullet) {
+          const cleanBullet = trimmed.replace(/^[•-]\s*/, "");
+          return (
+            <div key={idx} className="flex items-start gap-2 pl-1">
+              <span
+                aria-hidden="true"
+                className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#3643BA]"
+              />
+              <span className="flex-1">{renderInlineRichText(cleanBullet)}</span>
+            </div>
+          );
+        }
+        return <p key={idx}>{renderInlineRichText(trimmed)}</p>;
+      })}
+    </div>
+  );
+}
+
 export function MorphingCopilot({
   product,
   currentLevel,
@@ -503,6 +598,8 @@ export function MorphingCopilot({
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [lastMorphBanner, setLastMorphBanner] = useState<string | null>(null);
+  const [speakingMsgId, setSpeakingMsgId] = useState<string | null>(null);
+  const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -661,9 +758,36 @@ export function MorphingCopilot({
   };
 
   const handleResetChat = () => {
+    stopNaturalAudio();
+    setSpeakingMsgId(null);
     setMessages([]);
     setErrorMsg(null);
     setLastMorphBanner(null);
+  };
+
+  const handleSpeakMessage = (msgId: string, rawContent: string) => {
+    if (speakingMsgId === msgId) {
+      stopNaturalAudio();
+      setSpeakingMsgId(null);
+      return;
+    }
+    const cleanSpeech = rawContent.replace(/\*\*|\*|•/g, " ").replace(/\s+/g, " ").trim();
+    setSpeakingMsgId(msgId);
+    void playNaturalAudio(cleanSpeech, {
+      onEnd: () => setSpeakingMsgId((curr) => (curr === msgId ? null : curr)),
+      onError: () => setSpeakingMsgId((curr) => (curr === msgId ? null : curr)),
+    });
+  };
+
+  const handleCopyMessage = (msgId: string, rawContent: string) => {
+    const clean = rawContent.replace(/\*\*|\*/g, "");
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      void navigator.clipboard.writeText(clean);
+      setCopiedMsgId(msgId);
+      window.setTimeout(() => {
+        setCopiedMsgId((curr) => (curr === msgId ? null : curr));
+      }, 1800);
+    }
   };
 
   return (
@@ -855,12 +979,15 @@ export function MorphingCopilot({
               </div>
             ) : (
               <>
-                {messages.map((msg) => {
+                {messages.map((msg, msgIndex) => {
+                  const isLatestAssistant =
+                    msg.role === "assistant" && msgIndex === messages.length - 1;
+
                   if (msg.role === "user") {
                     return (
                       <div key={msg.id} className="flex justify-end">
-                        <div className="max-w-[88%] rounded-2xl rounded-br-none bg-[#3643BA] px-4 py-3 text-white shadow-xs">
-                          <p className="text-xs font-medium leading-relaxed">
+                        <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-[#3643BA] px-4 py-3 text-white shadow-sm">
+                          <p className="text-[13px] font-medium leading-relaxed">
                             {msg.content}
                           </p>
                           <p className="mt-1 text-right text-[10px] text-[#E3E6FC]/80">
@@ -871,35 +998,78 @@ export function MorphingCopilot({
                     );
                   }
 
+                  const isSpeaking = speakingMsgId === msg.id;
+                  const isCopied = copiedMsgId === msg.id;
+
                   return (
                     <div key={msg.id} className="flex justify-start">
-                      <div className="w-full border border-[#D9DDE1] bg-white p-4 shadow-xs">
-                        {/* Assistant Header */}
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#3643BA]">
-                            <Sparkles
-                              className="h-3.5 w-3.5"
-                              aria-hidden="true"
-                            />
-                            Co-Pilot Morph IA
-                          </span>
-                          <span className="text-[10px] text-[#687787]">
-                            {msg.timestamp}
-                          </span>
+                      <div className="w-full rounded-2xl rounded-tl-sm border border-[#E2E8F0] bg-white p-4 shadow-sm">
+                        {/* Assistant Header with Studio Voice Listen & Copy */}
+                        <div className="flex items-center justify-between gap-2 border-b border-[#F1F5F9] pb-2">
+                          <div className="flex items-center gap-2">
+                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#3643BA] text-white">
+                              <Sparkles
+                                className="h-3.5 w-3.5 text-[#FFCD4E]"
+                                aria-hidden="true"
+                              />
+                            </span>
+                            <div>
+                              <span className="block text-xs font-extrabold leading-none text-[#001018]">
+                                Coach Sportif IA
+                              </span>
+                              <span className="text-[10px] text-[#687787]">
+                                {msg.timestamp}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => handleSpeakMessage(msg.id, msg.content)}
+                              title={isSpeaking ? "Arrêter la lecture" : "Écouter cette réponse"}
+                              aria-label={isSpeaking ? "Arrêter la lecture" : "Écouter cette réponse"}
+                              className={cn(
+                                "inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-bold transition-colors cursor-pointer",
+                                isSpeaking
+                                  ? "bg-[#D70321] text-white"
+                                  : "bg-[#F5F4F5] text-[#344450] hover:bg-[#E3E6FC] hover:text-[#3643BA]"
+                              )}
+                            >
+                              {isSpeaking ? (
+                                <>
+                                  <Square className="h-2.5 w-2.5 fill-current" />
+                                  <span>Stop</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Volume2 className="h-3 w-3" />
+                                  <span>Écouter</span>
+                                </>
+                              )}
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => handleCopyMessage(msg.id, msg.content)}
+                              title="Copier la réponse"
+                              aria-label="Copier la réponse"
+                              className="flex h-6 w-6 items-center justify-center rounded-full bg-[#F5F4F5] text-[#595959] transition-colors hover:bg-[#E3E6FC] hover:text-[#3643BA] cursor-pointer"
+                            >
+                              {isCopied ? (
+                                <Check className="h-3 w-3 text-[#006F43]" />
+                              ) : (
+                                <Copy className="h-3 w-3" />
+                              )}
+                            </button>
+                          </div>
                         </div>
 
-                        {/* Reply Copy (safe inline **bold** formatting, zero dangerouslySetInnerHTML) */}
-                        <p className="mt-2 whitespace-pre-line text-xs leading-relaxed text-[#001018]">
-                          {msg.content.split(/(\*\*[^*]+\*\*)/g).map((part, idx) =>
-                            part.startsWith("**") && part.endsWith("**") ? (
-                              <strong key={idx} className="font-bold text-[#001018]">
-                                {part.slice(2, -2)}
-                              </strong>
-                            ) : (
-                              <React.Fragment key={idx}>{part}</React.Fragment>
-                            )
-                          )}
-                        </p>
+                        {/* Rich Formatted & Smoothly Streamed Reply */}
+                        <FormattedCoachMessage
+                          content={msg.content}
+                          animate={isLatestAssistant}
+                        />
 
                         {/* 1. Compatibility Verdict Card */}
                         {msg.verdict && (
@@ -1051,24 +1221,28 @@ export function MorphingCopilot({
               </>
             )}
 
-            {/* Loading Indicator */}
+            {/* Animated Typing Indicator Bubble */}
             {isLoading && (
               <div
                 role="status"
                 aria-live="polite"
-                className="flex items-center gap-3 border border-[#3643BA]/30 bg-[#E3E6FC]/40 p-3.5"
+                className="flex items-center gap-3 rounded-2xl rounded-tl-sm border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3.5"
               >
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#3643BA] text-white">
-                  <Sparkles
-                    className="h-4 w-4 animate-spin"
-                    aria-hidden="true"
-                  />
+                  <Sparkles className="h-3.5 w-3.5 text-[#FFCD4E]" aria-hidden="true" />
                 </span>
-                <div>
-                  <p className="text-xs font-extrabold text-[#3643BA]">
-                    Analyse de votre profil en cours...
-                  </p>
-                  <p className="text-[11px] text-[#344450]">
+                <div className="flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-extrabold text-[#001018]">
+                      Coach Sportif IA réfléchit
+                    </span>
+                    <span className="inline-flex items-center gap-1" aria-hidden="true">
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#3643BA] [animation-delay:0ms]" />
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#3643BA] [animation-delay:140ms]" />
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#3643BA] [animation-delay:280ms]" />
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-[11px] text-[#595959]">
                     Calcul de compatibilité &amp; adaptation de la fiche
                   </p>
                 </div>

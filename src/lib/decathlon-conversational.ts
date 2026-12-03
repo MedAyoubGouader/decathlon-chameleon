@@ -367,7 +367,7 @@ export function tryDecathlonStoreIntent(
   if (/\b(carbone|co2|ecolo|environnement|impact|recycle|durable)\b/.test(n)) {
     const ci = product.climateImpact;
     return {
-      reply: `Côté éco-conception, **${product.name}** affiche un **Éco-Score ${ci.ecoScore}** pour une empreinte totale de **${ci.totalKg.toFixed(2).replace(".", ",")} kg CO₂e** (fabrication : ${ci.productionKg.toFixed(2)} kg · transport : ${ci.transportKg.toFixed(2)} kg · usage : ${ci.useKg.toFixed(2)} kg)${ci.recycledPercent ? ` avec **${ci.recycledPercent} % de matières recyclées**` : ""}.`,
+      reply: `Côté éco-conception, **${product.name}** affiche un **Éco-Score ${ci.ecoScore}** :\n• **Empreinte totale** : **${ci.totalKg.toFixed(2).replace(".", ",")} kg CO₂e**\n• **Répartition** : fabrication ${ci.productionKg.toFixed(2).replace(".", ",")} kg · transport ${ci.transportKg.toFixed(2).replace(".", ",")} kg · usage ${ci.useKg.toFixed(2).replace(".", ",")} kg${ci.recycledPercent ? `\n• **Matières recyclées** : **${ci.recycledPercent} %** intégrées à la conception` : ""}`,
       actions: [
         {
           type: "OPEN_SECOND_LIFE",
@@ -379,6 +379,111 @@ export function tryDecathlonStoreIntent(
         "Comment prolonger la durée de vie de ce produit ?",
         "Existe-t-il en Seconde Vie ?",
       ],
+    };
+  }
+
+  // 10. Weight, Dimensions & Portability
+  if (
+    /\b(poids|pese|lourd|leger|dimension|encombrement|coffre|mesure|housse|volume|combien\s+pese)\b/.test(
+      n
+    ) &&
+    !/\b(\d{2,3})\s*kg\b/.test(n)
+  ) {
+    if (product.dna.archetype === "pro-tech-bike") {
+      return {
+        reply: `Voici les **poids exacts vérifiés en atelier** pour le **${product.name}** :\n• **XS** : 10,50 kg · **S** : 10,70 kg · **M** : 10,88 kg\n• **L** : 10,95 kg · **XL** : 10,98 kg · **XXL** : 11,15 kg\n• **Charge maximale certifiée** : **${product.maxLoadKg ?? 110} kg** (cycliste + vélo + sacoches)`,
+        actions: [],
+        followUps: [
+          "Je fais 1m78 et 76 kg, quelle taille choisir ?",
+          "Quels accessoires bikepacking ajouter ?",
+        ],
+      };
+    }
+    if (product.dna.archetype === "outdoor-basecamp") {
+      return {
+        reply: `Voici les **dimensions et le poids** de la **${product.name}** :\n• **Poids total** : **4,7 kg** (format camping voiture, van ou festival)\n• **Housse compacte** : **59 × 20 × 20 cm** (23,6 L — bien plus facile à ranger qu'un grand disque !)\n• **Chambre intérieure** : **205 × 145 cm**, hauteur max **110 cm** (confortable pour 2 matelas)`,
+        actions: [],
+        followUps: [
+          "Comment la monter et la replier en 15 secondes ?",
+          "Quels accessoires camping conseilles-tu ?",
+        ],
+      };
+    }
+    return {
+      reply: `Le lot de 3 paires **${product.name}** pèse **${product.weightLabel}** (tige mi-mollet fine, 79 % coton). Ultra-léger à glisser dans un sac de sport !`,
+      actions: [],
+      followUps: [
+        "Comment les laver sans les abîmer ?",
+        "Quelles pointures sont disponibles ?",
+      ],
+    };
+  }
+
+  // 11. Maintenance, Washing, Assembly & Official Manual
+  if (
+    /\b(laver|lavage|entretien|entretenir|nettoyer|monter|montage|replier|pliage|plier|notice|mode\s+d[' ]emploi|comment\s+installer)\b/.test(
+      n
+    )
+  ) {
+    const extraTip =
+      product.dna.archetype === "outdoor-basecamp"
+        ? "\n• **Montage 2 Seconds Easy** : posez au sol, tirez les 2 cordelettes latérales (15 s). Pour replier, appuyez simplement sur les 2 boutons poussoirs !"
+        : product.dna.archetype === "pro-tech-bike"
+          ? "\n• **Astuce Atelier** : évitez le nettoyeur haute pression sur les roulements et profitez de votre **révision de sécurité offerte sous 6 mois** en Atelier Decathlon."
+          : "\n• **Astuce textile** : effectuez un premier lavage à 40 °C avant la première utilisation pour fixer la fibre coton.";
+
+    return {
+      reply: `Voici les **conseils officiels Decathlon** pour **${product.name}** :\n• **Entretien** : ${product.maintenanceAdvice}${extraTip}${product.noticeUrl ? "\n• **Notice complète** : accessible directement dans le bloc Atelier de cette fiche." : ""}`,
+      actions: [],
+      followUps: [
+        "Quelle est la garantie sur ce produit ?",
+        "Quels sont les avis des clients ?",
+      ],
+    };
+  }
+
+  // 12. Contextual Accessories / Panoplie -15%
+  if (
+    /\b(accessoire|accessoires|panoplie|completer|acheter\s+avec|indispensable|pedale|pedales|casque|sacoche|matelas|lampe|duvet)\b/.test(
+      n
+    )
+  ) {
+    const topAcc = product.accessories.slice(0, 3);
+    const listLines = topAcc
+      .map((a) => {
+        const promoPrice = (a.price * (1 - a.packDiscountPercent / 100))
+          .toFixed(2)
+          .replace(".", ",");
+        return `• **${a.name}** (${a.brand}) : **${promoPrice} €** en pack (-${a.packDiscountPercent} %) — ${a.reason}`;
+      })
+      .join("\n");
+
+    return {
+      reply: `Voici les **accessoires les plus utiles** avec **${product.name}** (avec **-15 % en offre Panoplie**) :\n${listLines}\n\nVous pouvez les cocher directement dans le bloc **Panoplie** sur la fiche pour calculer votre total remisé !`,
+      actions: [],
+      followUps: [
+        "Peut-on payer en plusieurs fois sans frais ?",
+        "Est-ce disponible en retrait 1h magasin ?",
+      ],
+    };
+  }
+
+  // 13. Memory / Profile Recap
+  if (/\b(tu\s+te\s+souviens|mon\s+profil|recap|resume\s+mon|qu[' ]as[- ]tu\s+retenu)\b/.test(n)) {
+    const items: string[] = [
+      `• **Produit consulté** : **${product.name}**`,
+      `• **Niveau d'affichage** : **${req.currentLevel === "beginner" ? "Débutant" : req.currentLevel === "expert" ? "Expert" : "Intermédiaire"}**`,
+    ];
+    if (memory.heightCm) items.push(`• **Votre taille mémorisée** : **${memory.heightCm} cm**`);
+    if (memory.riderWeightKg) items.push(`• **Votre poids mémorisé** : **${memory.riderWeightKg} kg**`);
+    if (memory.gearWeightKg) items.push(`• **Bagages / chargement** : **${memory.gearWeightKg} kg**`);
+    if (memory.footSize) items.push(`• **Pointure mémorisée** : **${memory.footSize}**`);
+    if (req.selectedSize) items.push(`• **Taille active sur la fiche** : **${req.selectedSize}**`);
+
+    return {
+      reply: `Bien sûr, voici le **récapitulatif de votre contexte** que je garde en mémoire :\n${items.join("\n")}\n\nSi vous changez de produit ou précisez un détail (ex. budget, météo, terrain), je continue sur cette base !`,
+      actions: [],
+      followUps: getDefaultFollowUps(product),
     };
   }
 
