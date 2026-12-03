@@ -398,6 +398,7 @@ export function TentBasecampView({
             level={level}
             reducedMotion={a11y.reducedMotion}
             zenMode={a11y.zenMode}
+            onSelectTerrain={onSelectTerrain}
           />
         </div>
 

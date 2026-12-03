@@ -51,6 +51,7 @@ export interface ProductGalleryProps {
   level?: ExpertiseLevel;
   reducedMotion?: boolean;
   zenMode?: boolean;
+  onSelectTerrain?: (terrain: "summer-festival" | "mountain-storm") => void;
 }
 
 type StudioMode = "hotspots" | "spin" | "loupe" | "split";
@@ -332,6 +333,7 @@ export function ProductGallery({
   level = "beginner",
   reducedMotion = false,
   zenMode = false,
+  onSelectTerrain,
 }: ProductGalleryProps) {
   const safeImages = images.length > 0 ? images : [""];
   const resolvedArchetype = inferArchetype(archetype, productName);
@@ -1026,7 +1028,7 @@ export function ProductGallery({
         )}
       </div>
 
-      {/* TENT SPECIAL: Interactive 24h Day/Night Sky Simulator Bar + Live Thermal Telemetry */}
+      {/* TENT SPECIAL: Real Interactive 24h Condition Simulator (syncs photo, Fresh&Black curtain, terrain & accessories pack!) */}
       {isTent && !zenMode && (
         <div className="flex flex-col gap-2.5 border border-[#D9DDE1] bg-[#0F1820] px-3.5 py-3 text-white">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1041,28 +1043,59 @@ export function ProductGallery({
               {activeSky.note}
             </span>
           </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {(["dawn", "noon", "night", "storm"] as const).map((skyKey) => {
-              const cfg = TENT_SKY_THEMES[skyKey];
-              const Icon = cfg.icon;
-              const active = tentSky === skyKey;
-              return (
-                <button
-                  key={skyKey}
-                  type="button"
-                  onClick={() => setTentSky(skyKey)}
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold transition-all cursor-pointer",
-                    active
-                      ? "bg-[#02BE8A] text-[#001018] shadow-xs"
-                      : "bg-white/10 text-white/85 hover:bg-white/20"
-                  )}
-                >
-                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{cfg.label}</span>
-                </button>
-              );
-            })}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(["dawn", "noon", "night", "storm"] as const).map((skyKey) => {
+                const cfg = TENT_SKY_THEMES[skyKey];
+                const Icon = cfg.icon;
+                const active = tentSky === skyKey;
+                return (
+                  <button
+                    key={skyKey}
+                    type="button"
+                    onClick={() => {
+                      setTentSky(skyKey);
+                      setActiveHotspotId(null);
+                      if (skyKey === "dawn") {
+                        setStudioMode("hotspots");
+                        setActiveIndex(0);
+                        onSelectTerrain?.("summer-festival");
+                      } else if (skyKey === "noon") {
+                        setStudioMode("split");
+                        setActiveIndex(Math.min(2, safeImages.length - 1));
+                        onSelectTerrain?.("summer-festival");
+                      } else if (skyKey === "night") {
+                        setStudioMode("hotspots");
+                        setActiveIndex(Math.min(2, safeImages.length - 1));
+                        onSelectTerrain?.("summer-festival");
+                      } else if (skyKey === "storm") {
+                        setStudioMode("hotspots");
+                        setActiveIndex(Math.min(7, safeImages.length - 1));
+                        onSelectTerrain?.("mountain-storm");
+                      }
+                    }}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold transition-all cursor-pointer",
+                      active
+                        ? "bg-[#02BE8A] text-[#001018] shadow-xs"
+                        : "bg-white/10 text-white/85 hover:bg-white/20"
+                    )}
+                  >
+                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{cfg.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <span className="text-[10px] font-semibold text-[#02BE8A]">
+              {tentSky === "storm"
+                ? "✓ Pack Orage & haubans activé ci-dessous"
+                : tentSky === "noon"
+                  ? "✓ Rideau Fresh&Black & Pack Été activés"
+                  : tentSky === "night"
+                    ? "✓ Vue intérieur 99 % noir activée"
+                    : "✓ Synchronisé avec la météo & panoplie"}
+            </span>
           </div>
         </div>
       )}

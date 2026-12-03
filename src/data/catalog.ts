@@ -1284,37 +1284,6 @@ function buildTentProduct(): SmartProduct {
         },
       ],
     },
-    {
-      modelId: "8789112",
-      label: "Tente 2 Seconds Easy Fresh&Black 2P - Bleu Canard / Camp",
-      colorName: "bleu canard",
-      swatchHex: "#1E5E6E",
-      images: [
-        "https://contents.mediadecathlon.com/p1833002/k$1079450736785d400fe525f68484cea3/picture.jpg?format=auto&f=1200x0",
-        "https://contents.mediadecathlon.com/p1812960/k$c7db9f1a7b3719f716073e598e9e515d/picture.jpg?format=auto&f=1200x0",
-        "https://contents.mediadecathlon.com/p1812963/k$ea0411d8c9eead4d5571b80859287c35/picture.jpg?format=auto&f=1200x0",
-        "https://contents.mediadecathlon.com/p2579590/k$3a45835c60d271eed886b117a8a4c318/picture.jpg?format=auto&f=1200x0",
-        "https://contents.mediadecathlon.com/p1812962/k$addddd2113b179b2cebe75eed430cd79/picture.jpg?format=auto&f=1200x0",
-        "https://contents.mediadecathlon.com/p2068556/k$f569c1ff82740edf2218ed3e0878c34e/picture.jpg?format=auto&f=1200x0",
-      ],
-      composition:
-        "Double-toit : 100 % Polyester Bi-Ton (28 % recyclé) · Chambre : 100 % Polyester · Tapis de sol : 100 % Polyéthylène · Arceaux : Fibre de verre",
-      sparePartsUrl:
-        "https://support.decathlon.fr/tente-2-seconds-easy-fresh-black-2-places",
-      skus: [
-        {
-          skuId: "quechua-2se-2p-sauge",
-          skuCode: "4792114",
-          sizeLabel: "2 personnes (205×145 cm)",
-          price: 124.99,
-          previousPrice: 139.99,
-          discountRate: 11,
-          availableOnline: true,
-          availableInStores: ["00081", "00129", "00253", "00353", "00498"],
-          weightKg: 4.7,
-        },
-      ],
-    },
   ];
 
   const climateImpact: ClimateImpact = {

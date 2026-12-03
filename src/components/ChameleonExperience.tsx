@@ -17,7 +17,7 @@ import {
   DEFAULT_A11Y_STATE,
   type AccessibilityState,
 } from "@/types/accessibility";
-import { DecathlonHeader } from "./DecathlonHeader";
+import { DecathlonHeader, type CartItem } from "./DecathlonHeader";
 import { ProductDnaBanner } from "./ProductDnaBanner";
 import { SocksQuickBuyView } from "./chameleon/SocksQuickBuyView";
 import { BikeCockpitView } from "./chameleon/BikeCockpitView";
@@ -78,8 +78,7 @@ export function ChameleonExperience() {
   const [secondLifeHighlighted, setSecondLifeHighlighted] =
     useState<boolean>(false);
 
-  const [cartCount, setCartCount] = useState<number>(0);
-  const [cartTotal, setCartTotal] = useState<number>(0);
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [toast, setToast] = useState<{
     kind: "cart" | "morph";
     text: string;
@@ -155,15 +154,30 @@ export function ChameleonExperience() {
 
   const handleAddToCart = useCallback(
     (summary: string, total: number) => {
-      setCartCount((c) => c + 1);
-      setCartTotal((t) => Number((t + total).toFixed(2)));
+      const cleanPrice = Number(total.toFixed(2));
+      setCartItems((prev) => [
+        ...prev,
+        {
+          id: `cart-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          summary,
+          price: cleanPrice,
+        },
+      ]);
       showToast(
         "cart",
-        `${summary} ajouté au panier (${total.toFixed(2).replace(".", ",")} €)`
+        `${summary} ajouté au panier (${cleanPrice.toFixed(2).replace(".", ",")} €)`
       );
     },
     [showToast]
   );
+
+  const handleRemoveCartItem = useCallback((id: string) => {
+    setCartItems((prev) => prev.filter((item) => item.id !== id));
+  }, []);
+
+  const handleClearCart = useCallback(() => {
+    setCartItems([]);
+  }, []);
 
   // Execute Action-Driven UI Morphing commands emitted by the AI Co-Pilot!
   const handleExecuteCopilotActions = useCallback(
@@ -267,8 +281,9 @@ export function ChameleonExperience() {
         products={SMART_PRODUCTS}
         activeSlug={product.slug}
         onSelectProduct={handleSelectProduct}
-        cartCount={cartCount}
-        cartTotal={cartTotal}
+        cartItems={cartItems}
+        onRemoveCartItem={handleRemoveCartItem}
+        onClearCart={handleClearCart}
         onOpenCopilot={() => setCopilotOpen(true)}
         zenMode={a11y.zenMode}
       />
