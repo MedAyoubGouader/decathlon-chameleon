@@ -27,6 +27,15 @@ function getArchetypeIcon(archetype: SmartProduct["dna"]["archetype"]) {
   return Footprints;
 }
 
+function getProductShortLabel(p: SmartProduct): string {
+  if (p.slug === "velo-gravel-van-rysel-grvl-af") return "Gravel Van Rysel";
+  if (p.slug === "chaussettes-sport-rs-100") return "Chaussettes RS 100";
+  if (p.slug === "tente-quechua-2-seconds-easy-fresh-black")
+    return "Tente Quechua 2s";
+  const compact = `${p.brand} ${p.natureLabel}`.trim();
+  return compact.length > 24 ? `${compact.slice(0, 22)}…` : compact;
+}
+
 export function DecathlonHeader({
   products,
   activeSlug,
@@ -80,12 +89,7 @@ export function DecathlonHeader({
           {products.map((p) => {
             const Icon = getArchetypeIcon(p.dna.archetype);
             const isActive = p.slug === activeSlug;
-            const shortLabel =
-              p.dna.archetype === "pro-tech-bike"
-                ? "Gravel Van Rysel"
-                : p.dna.archetype === "essential-textile"
-                  ? "Chaussettes RS 100"
-                  : "Tente Quechua 2s";
+            const shortLabel = getProductShortLabel(p);
             return (
               <button
                 key={p.slug}

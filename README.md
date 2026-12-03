@@ -51,3 +51,21 @@ Ouvrir [http://localhost:3000](http://localhost:3000).
 docker compose up --build -d
 ```
 Le conteneur tourne en **multi-stage Alpine non-root** avec `HEALTHCHECK` intégré sur le port `3000`.
+
+---
+
+## 🧩 Extensibilité : Ajouter n’importe quel autre produit Decathlon en 3 lignes
+
+Notre architecture est **100 % générique et pilotée par les données** (aucune fiche n’est figée en dur). N’importe quelle équipe Decathlon Digital peut brancher n’importe quel JSON officiel du catalogue (`chaussures`, `raquette`, `kayak`, `sac à dos`, `vélo`…) via `ingestDecathlonProductJson` ([src/lib/decathlon-ingest.ts](src/lib/decathlon-ingest.ts)) :
+
+```ts
+import { ingestDecathlonProductJson } from "@/lib/decathlon-ingest";
+import trailShoeRaw from "@/data/raw/chaussures-trail.json";
+
+const trailShoe = ingestDecathlonProductJson(trailShoeRaw);
+// Automatiquement :
+// 1. Analyse Product DNA + filtrage des champs « non concerné »
+// 2. Sélection automatique de l'interface polymorphe adaptée
+// 3. Intégration instantanée dans la galerie dynamique, l'accessibilité,
+//    la description adaptative et le Coach Sportif IA (redirection incluse) !
+```
