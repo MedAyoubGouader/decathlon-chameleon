@@ -673,21 +673,7 @@ export function ProductGallery({
           </div>
         )}
 
-        {/* Tent Live Thermal Telemetry Badge */}
-        {isTent && !zenMode && studioMode !== "split" && (
-          <div className="pointer-events-none absolute top-16 left-3 z-20 flex flex-wrap items-center gap-1.5">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#001018]/80 px-3 py-1 text-[11px] font-bold text-white shadow-md backdrop-blur-md">
-              <Thermometer className="h-3.5 w-3.5 text-[#FFCD4E]" />
-              <span>Ext. {activeSky.extTemp}</span>
-              <span className="text-white/40">→</span>
-              <span className="text-[#02BE8A]">Int. {activeSky.intTemp}</span>
-            </span>
-            <span className="hidden items-center gap-1 rounded-full bg-white/85 px-2.5 py-1 text-[10px] font-bold text-[#001018] shadow-xs backdrop-blur-md sm:inline-flex">
-              <Wind className="h-3 w-3 text-[#3643BA]" />
-              {activeSky.note}
-            </span>
-          </div>
-        )}
+        {/* Tent Live Thermal Telemetry moved cleanly into the 24h bar below to keep photo 100% uncluttered */}
 
         {/* Socks Floating Comfort Bubbles */}
         {isSocks && !zenMode && !activeHotspot && (
@@ -872,7 +858,7 @@ export function ProductGallery({
             <div
               role="listbox"
               aria-label="Angles et vues du produit"
-              className="flex items-center gap-1 overflow-x-auto px-1"
+              className="flex items-center gap-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               {safeImages.map((imgUrl, idx) => {
                 const isActive = idx === activeIndex;
@@ -924,12 +910,21 @@ export function ProductGallery({
         )}
       </div>
 
-      {/* TENT SPECIAL: Interactive 24h Day/Night Sky Simulator Bar */}
+      {/* TENT SPECIAL: Interactive 24h Day/Night Sky Simulator Bar + Live Thermal Telemetry */}
       {isTent && !zenMode && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border border-[#D9DDE1] bg-[#0F1820] px-3.5 py-2.5 text-white">
-          <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#FFCD4E]">
-            Tester l&apos;ambiance 24h :
-          </span>
+        <div className="flex flex-col gap-2.5 border border-[#D9DDE1] bg-[#0F1820] px-3.5 py-3 text-white">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-white">
+              <Thermometer className="h-3.5 w-3.5 text-[#FFCD4E]" />
+              <span>Ext. {activeSky.extTemp}</span>
+              <span className="text-white/40">→</span>
+              <span className="text-[#02BE8A]">Int. {activeSky.intTemp}</span>
+            </span>
+            <span className="inline-flex items-center gap-1 text-[11px] text-slate-300">
+              <Wind className="h-3 w-3 text-[#02BE8A]" />
+              {activeSky.note}
+            </span>
+          </div>
           <div className="flex flex-wrap items-center gap-1.5">
             {(["dawn", "noon", "night", "storm"] as const).map((skyKey) => {
               const cfg = TENT_SKY_THEMES[skyKey];
