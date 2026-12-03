@@ -657,11 +657,11 @@ export function ProductGallery({
           />
         )}
 
-        {/* FLOATING TOP STUDIO BAR (GLASSMORPHISM OVERLAID ON STAGE) */}
+        {/* FLOATING TOP STUDIO BAR — clean 1-row layout with fixed corner badges (zero overlap on mobile) */}
         {!zenMode && (
-          <div className="absolute top-3 right-3 left-3 z-30 flex flex-wrap items-center justify-between gap-2">
-            {/* Left: Mode Switcher Glass Pills */}
-            <div className="flex flex-wrap items-center gap-1 rounded-full bg-[#001018]/78 p-1 text-[11px] text-white shadow-lg backdrop-blur-md">
+          <div className="absolute top-2.5 right-2.5 left-2.5 z-30 flex items-center justify-between gap-1.5 sm:top-3 sm:right-3 sm:left-3">
+            {/* Left: Mode Switcher Glass Pills (scrolls cleanly without scrollbar on narrow mobile) */}
+            <div className="flex max-w-[calc(100%-44px)] items-center gap-1 overflow-x-auto rounded-full bg-[#001018]/80 p-1 text-[10px] text-white shadow-lg backdrop-blur-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:text-[11px]">
               <button
                 type="button"
                 onClick={() => {
@@ -672,7 +672,7 @@ export function ProductGallery({
                   setActiveIndex(0);
                 }}
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-bold transition-colors cursor-pointer",
+                  "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 font-bold transition-colors sm:px-2.5 cursor-pointer",
                   studioMode === "hotspots" && showHotspots
                     ? "bg-[#3643BA] text-white"
                     : "text-white/80 hover:bg-white/15 hover:text-white"
@@ -690,7 +690,7 @@ export function ProductGallery({
                     setActiveHotspotId(null);
                   }}
                   className={cn(
-                    "inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-bold transition-colors cursor-pointer",
+                    "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 font-bold transition-colors sm:px-2.5 cursor-pointer",
                     studioMode === "spin"
                       ? "bg-[#3643BA] text-white"
                       : "text-white/80 hover:bg-white/15 hover:text-white"
@@ -708,7 +708,7 @@ export function ProductGallery({
                   setActiveHotspotId(null);
                 }}
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-bold transition-colors cursor-pointer",
+                  "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 font-bold transition-colors sm:px-2.5 cursor-pointer",
                   studioMode === "loupe"
                     ? "bg-[#3643BA] text-white"
                     : "text-white/80 hover:bg-white/15 hover:text-white"
@@ -726,22 +726,22 @@ export function ProductGallery({
                     setActiveHotspotId(null);
                   }}
                   className={cn(
-                    "inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-bold transition-colors cursor-pointer",
+                    "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 font-bold transition-colors sm:px-2.5 cursor-pointer",
                     studioMode === "split"
                       ? "bg-[#02BE8A] text-[#001018]"
                       : "text-[#02BE8A] hover:bg-white/15"
                   )}
                 >
                   <Moon className="h-3 w-3" aria-hidden="true" />
-                  <span>Rideau Fresh&amp;Black</span>
+                  <span>Fresh&amp;Black</span>
                 </button>
               )}
             </div>
 
-            {/* Right: Promo Badge + Lightbox Zoom */}
-            <div className="flex items-center gap-1.5">
+            {/* Right: Promo Badge (desktop) + Fullscreen Zoom */}
+            <div className="flex shrink-0 items-center gap-1.5">
               {badgeText && (
-                <span className="rounded-full bg-[#D70321] px-2.5 py-1 text-[10px] font-extrabold tracking-wide text-white shadow-sm">
+                <span className="hidden rounded-full bg-[#D70321] px-2.5 py-1 text-[10px] font-extrabold tracking-wide text-white shadow-sm sm:inline-block">
                   {badgeText}
                 </span>
               )}
@@ -750,7 +750,7 @@ export function ProductGallery({
                   type="button"
                   onClick={() => setZoomOpen(true)}
                   aria-label="Agrandir la photo en plein écran"
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-[#001018]/75 text-white shadow-sm backdrop-blur-md transition-colors hover:bg-[#3643BA] cursor-pointer"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#001018]/80 text-white shadow-sm backdrop-blur-md transition-colors hover:bg-[#3643BA] cursor-pointer"
                 >
                   <ZoomIn className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -865,7 +865,7 @@ export function ProductGallery({
                           top: `${spot.yPercent}%`,
                         }}
                         className={cn(
-                          "pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full border-2 shadow-lg transition-transform hover:scale-115 cursor-pointer",
+                          "pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-full border-2 shadow-lg transition-transform hover:scale-115 sm:h-8 sm:w-8 cursor-pointer",
                           isSelected
                             ? "scale-115 border-white bg-[#FFCD4E] text-[#001018]"
                             : "border-white bg-[#3643BA] text-white"
@@ -874,7 +874,7 @@ export function ProductGallery({
                         {!reducedMotion && !isSelected && (
                           <span className="absolute inset-0 animate-ping rounded-full bg-[#3643BA]/60" />
                         )}
-                        <span className="relative h-2.5 w-2.5 rounded-full bg-current" />
+                        <span className="relative h-2 w-2 rounded-full bg-current sm:h-2.5 sm:w-2.5" />
                       </button>
                     );
                   })}

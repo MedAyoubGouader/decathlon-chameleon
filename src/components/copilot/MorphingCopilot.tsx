@@ -792,22 +792,23 @@ export function MorphingCopilot({
 
   return (
     <>
-      {/* Floating Cobalt Orbit Pill Launcher */}
+      {/* Floating Cobalt Orbit Pill Launcher — compact on mobile so zero overlap with Access button */}
       {!isOpen && (
         <button
           type="button"
           onClick={onToggleOpen}
           aria-expanded={false}
           aria-controls="morphing-copilot-drawer"
-          aria-label="Ouvrir le Co-Pilot Morph IA pour adapter la fiche produit"
-          className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-3 rounded-full bg-[#3643BA] px-5 py-3.5 text-sm font-extrabold text-white shadow-[0_14px_34px_-6px_rgba(54,67,186,0.55)] transition-all hover:-translate-y-0.5 hover:bg-[#313DAA]"
+          aria-label="Ouvrir le Coach Sportif IA pour adapter la fiche produit"
+          className="fixed right-3 bottom-3 z-40 inline-flex items-center gap-2 rounded-full bg-[#3643BA] px-3.5 py-2.5 text-xs font-extrabold text-white shadow-[0_14px_34px_-6px_rgba(54,67,186,0.55)] transition-all hover:-translate-y-0.5 hover:bg-[#313DAA] sm:right-5 sm:bottom-5 sm:gap-3 sm:px-5 sm:py-3.5 sm:text-sm cursor-pointer"
         >
-          <span className="relative flex h-3 w-3" aria-hidden="true">
+          <span className="relative flex h-2.5 w-2.5 sm:h-3 sm:w-3" aria-hidden="true">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#02BE8A] opacity-80" />
-            <span className="relative inline-flex h-3 w-3 rounded-full bg-[#02BE8A]" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#02BE8A] sm:h-3 sm:w-3" />
           </span>
-          <Sparkles className="h-4 w-4 text-[#FFCD4E]" aria-hidden="true" />
-          <span>Coach Sportif IA</span>
+          <Sparkles className="h-3.5 w-3.5 text-[#FFCD4E] sm:h-4 sm:w-4" aria-hidden="true" />
+          <span className="sm:hidden">Coach IA</span>
+          <span className="hidden sm:inline">Coach Sportif IA</span>
         </button>
       )}
 

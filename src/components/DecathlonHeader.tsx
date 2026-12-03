@@ -67,7 +67,11 @@ export function DecathlonHeader({
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         {/* Official Decathlon L'Orbit + Wordmark Logo */}
         <div className="flex shrink-0 flex-col justify-center">
-          <DecathlonLogo color="#3643BA" height={24} className="shrink-0" />
+          <DecathlonLogo
+            color="#3643BA"
+            height={22}
+            className="h-5 w-auto shrink-0 sm:h-6"
+          />
         </div>
 
         {/* Center: Clean Segmented Product Switcher */}
@@ -236,29 +240,36 @@ export function DecathlonHeader({
         </div>
       </div>
 
-      {/* Mobile Product Switcher Strip */}
+      {/* Mobile Product Switcher Strip — all 3 products visible cleanly with zero scrollbar */}
       <nav
         aria-label="Explorer nos produits sur mobile"
-        className="flex items-center gap-1.5 overflow-x-auto border-t border-[#EFF1F3] px-4 py-2 md:hidden"
+        className="grid grid-cols-3 gap-1.5 border-t border-[#EFF1F3] bg-[#F7F8F9] px-3 py-2 md:hidden"
       >
         {products.map((p) => {
           const Icon = getArchetypeIcon(p.dna.archetype);
           const isActive = p.slug === activeSlug;
-          const shortLabel = getProductShortLabel(p);
+          const mobileLabel =
+            p.slug === "velo-gravel-van-rysel-grvl-af"
+              ? "Gravel"
+              : p.slug === "chaussettes-sport-rs-100"
+                ? "Chaussettes"
+                : p.slug === "tente-quechua-2-seconds-easy-fresh-black"
+                  ? "Tente 2s"
+                  : getProductShortLabel(p);
           return (
             <button
               key={p.slug}
               type="button"
               onClick={() => onSelectProduct(p.slug)}
               className={cn(
-                "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold cursor-pointer",
+                "inline-flex min-w-0 items-center justify-center gap-1 rounded-full px-2 py-1.5 text-[11px] font-bold transition-all cursor-pointer",
                 isActive
-                  ? "bg-[#3643BA] text-white"
-                  : "bg-[#F5F4F5] text-[#1A2A34]"
+                  ? "bg-[#3643BA] text-white shadow-xs"
+                  : "bg-white text-[#1A2A34] border border-[#D9DDE1]"
               )}
             >
-              <Icon className="h-3.5 w-3.5" />
-              <span>{shortLabel}</span>
+              <Icon className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{mobileLabel}</span>
             </button>
           );
         })}

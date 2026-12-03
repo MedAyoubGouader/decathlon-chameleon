@@ -418,7 +418,7 @@ export function ChameleonExperience() {
 
       {/* Clean Decathlon Digital Footer */}
       <footer className="border-t border-[#D9DDE1] bg-[#142129] text-white">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 sm:px-6 md:flex-row md:items-center md:justify-between">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 pt-8 pb-20 sm:px-6 sm:pb-8 md:flex-row md:items-center md:justify-between">
           <div>
             <DecathlonLogo color="#FFFFFF" height={22} />
             <p className="mt-2 text-xs text-[#D9DDE1]">

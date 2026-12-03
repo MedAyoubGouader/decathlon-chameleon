@@ -192,7 +192,7 @@ export function ChameleonAccessBar({
   return (
     <div
       ref={containerRef}
-      className="fixed bottom-5 left-5 z-40 flex flex-col items-start"
+      className="fixed bottom-3 left-3 z-40 flex flex-col items-start sm:bottom-5 sm:left-5"
     >
       {/* Expandable Popover Panel */}
       {isOpen && (
@@ -588,16 +588,17 @@ export function ChameleonAccessBar({
         aria-controls="chameleon-access-panel"
         aria-label={`Ouvrir les options d'accessibilité Caméléon Access${activeCount > 0 ? ` (${activeCount} modes actifs)` : ""}`}
         className={cn(
-          "inline-flex items-center gap-2.5 rounded-full border-2 px-4 py-3 text-xs font-extrabold shadow-[0_10px_28px_-6px_rgba(0,16,24,0.32)] transition-all",
+          "inline-flex items-center gap-2 rounded-full border-2 px-3 py-2 text-xs font-extrabold shadow-[0_10px_28px_-6px_rgba(0,16,24,0.32)] transition-all sm:gap-2.5 sm:px-4 sm:py-3 cursor-pointer",
           isOpen
             ? "border-[#3643BA] bg-[#001018] text-white"
             : "border-[#001018] bg-white text-[#001018] hover:border-[#3643BA] hover:bg-[#F5F4F5]"
         )}
       >
-        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#3643BA] text-white">
-          <Accessibility className="h-4 w-4" aria-hidden="true" />
+        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#3643BA] text-white sm:h-6 sm:w-6">
+          <Accessibility className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
         </span>
-        <span className="tracking-tight">Caméléon Access</span>
+        <span className="tracking-tight sm:hidden">Access</span>
+        <span className="hidden tracking-tight sm:inline">Caméléon Access</span>
         {a11y.audioPlaying && (
           <span
             className="inline-flex items-center gap-1 rounded-full bg-[#02BE8A] px-2 py-0.5 text-[10px] font-extrabold text-[#001018]"
