@@ -843,8 +843,8 @@ export function ProductGallery({
         )}
 
         {/* ARCHETYPE FLOATING FLOATING CONTEXT CHIPS */}
-        {/* Bike Telemetry HUD Corner */}
-        {isBike && !zenMode && !activeHotspot && (
+        {/* Bike Telemetry HUD Corner (hidden during 3D 360° mode so zero overlap with 3D camera presets) */}
+        {isBike && !zenMode && !activeHotspot && studioMode !== "spin" && (
           <div className="pointer-events-none absolute top-16 left-3 z-20 hidden flex-col gap-1.5 sm:flex">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#001018]/70 px-2.5 py-1 text-[10px] font-bold text-[#FFCD4E] backdrop-blur-md">
               <Layers className="h-3 w-3" />
