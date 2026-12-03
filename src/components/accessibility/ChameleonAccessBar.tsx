@@ -269,7 +269,7 @@ export function ChameleonAccessBar({
           </div>
 
           {/* 6 Adaptive Controls */}
-          <div className="max-h-[68vh] space-y-2 overflow-y-auto p-3.5">
+          <div className="max-h-[calc(100vh-140px)] space-y-1.5 overflow-y-auto p-3">
             {/* 1. Mode Zen (Anti-surcharge cognitive) */}
             <button
               type="button"

@@ -462,52 +462,77 @@ export function SecondLifeCard({
           <div className="border border-[#02BE8A]/45 bg-[#F5F4F5] p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#006F43] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">
-                    <PackageCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                    Offre Seconde Vie disponible
-                  </span>
-                  {secondLifeDiscountPct > 0 && (
-                    <span className="rounded-full bg-[#FFCD4E] px-2.5 py-0.5 text-[11px] font-extrabold text-[#001018]">
-                      -{secondLifeDiscountPct}% vs neuf
-                    </span>
-                  )}
-                </div>
-                <p className="text-sm font-bold text-[#001018]">
-                  {secondLife.secondLifeStockCount}{" "}
-                  {secondLife.secondLifeStockCount > 1
-                    ? "exemplaires reconditionnés en atelier"
-                    : "exemplaire reconditionné en atelier"}{" "}
-                  dès{" "}
-                  <span className="text-[#006F43]">
-                    {formatEur(secondLife.secondLifePrice)}
-                  </span>
-                </p>
-                {secondLifeSavings > 0 && (
-                  <p className="text-xs text-[#595959]">
-                    Économisez{" "}
-                    <strong className="text-[#001018]">
-                      {formatEur(secondLifeSavings)}
-                    </strong>{" "}
-                    tout en prolongeant la vie d&apos;un produit vérifié &amp;
-                    garanti 2 ans.
-                  </p>
+                {secondLife.secondLifeStockCount > 0 &&
+                secondLife.secondLifePrice > 0 ? (
+                  <>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#02BE8A]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#006F43]">
+                        <Sparkles className="h-3 w-3" aria-hidden="true" />
+                        Offre Seconde Vie en stock
+                      </span>
+                      {secondLifeDiscountPct > 0 && (
+                        <span className="rounded-full bg-[#FFCD4E] px-2.5 py-0.5 text-[11px] font-extrabold text-[#001018]">
+                          -{secondLifeDiscountPct}% vs neuf
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-sm font-bold text-[#001018]">
+                      {secondLife.secondLifeStockCount}{" "}
+                      {secondLife.secondLifeStockCount > 1
+                        ? "exemplaires reconditionnés en atelier"
+                        : "exemplaire reconditionné en atelier"}{" "}
+                      dès{" "}
+                      <span className="text-[#006F43]">
+                        {formatEur(secondLife.secondLifePrice)}
+                      </span>
+                    </p>
+                    {secondLifeSavings > 0 && (
+                      <p className="text-xs text-[#595959]">
+                        Économisez{" "}
+                        <strong className="text-[#001018]">
+                          {formatEur(secondLifeSavings)}
+                        </strong>{" "}
+                        tout en prolongeant la vie d&apos;un produit vérifié &amp;
+                        garanti 2 ans.
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#02BE8A]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#006F43]">
+                        <Recycle className="h-3 w-3" aria-hidden="true" />
+                        Filière Recyclage Textile Decathlon
+                      </span>
+                    </div>
+                    <p className="text-sm font-bold text-[#001018]">
+                      Produit textile d&apos;hygiène non éligible à la revente
+                      Seconde Vie
+                    </p>
+                    <p className="text-xs text-[#595959]">
+                      Déposez vos chaussettes usagées en borne de collecte
+                      magasin pour recyclage fibre (100 % valorisé).
+                    </p>
+                  </>
                 )}
               </div>
 
-              <button
-                type="button"
-                onClick={() => setShowSecondLifeDetails((prev) => !prev)}
-                aria-expanded={showSecondLifeDetails}
-                className="inline-flex items-center gap-2 rounded-full bg-[#3643BA] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#313DAA]"
-              >
-                <span>
-                  {showSecondLifeDetails
-                    ? "Masquer le stock"
-                    : "Voir les modèles reconditionnés"}
-                </span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
+              {secondLife.secondLifeStockCount > 0 &&
+                secondLife.secondLifePrice > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowSecondLifeDetails((prev) => !prev)}
+                    aria-expanded={showSecondLifeDetails}
+                    className="inline-flex items-center gap-2 rounded-full bg-[#3643BA] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#313DAA]"
+                  >
+                    <span>
+                      {showSecondLifeDetails
+                        ? "Masquer le stock"
+                        : "Voir les modèles reconditionnés"}
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                )}
             </div>
 
             {showSecondLifeDetails && (

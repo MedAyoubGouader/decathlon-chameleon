@@ -670,10 +670,7 @@ export function MorphingCopilot({
             <span className="relative inline-flex h-3 w-3 rounded-full bg-[#02BE8A]" />
           </span>
           <Sparkles className="h-4 w-4 text-[#FFCD4E]" aria-hidden="true" />
-          <span>Co-Pilot Morph IA</span>
-          <span className="hidden rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider sm:inline-block">
-            Pilote la page
-          </span>
+          <span>Coach Sportif IA</span>
         </button>
       )}
 
@@ -702,15 +699,15 @@ export function MorphingCopilot({
                 <div className="flex items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#FFCD4E]">
                     <Wand2 className="h-3 w-3" aria-hidden="true" />
-                    Co-Pilot Morph IA
+                    Coach Sportif IA
                   </span>
                   <span className="inline-flex items-center gap-1 rounded-full bg-[#02BE8A]/20 px-2 py-0.5 text-[10px] font-bold text-[#02BE8A]">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#02BE8A]" />
-                    Live UI
+                    Adaptatif
                   </span>
                 </div>
                 <h2 className="font-display text-base font-extrabold leading-tight">
-                  Votre conseiller qui commande la fiche
+                  Votre conseiller sport personnalisé
                 </h2>
               </div>
 
@@ -802,7 +799,7 @@ export function MorphingCopilot({
                 {/* Product-Specific Quick Scenarios */}
                 <div className="space-y-2">
                   <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#595959]">
-                    Scénarios démo en 1 clic ({product.brand})
+                    Exemples de demandes ({product.brand})
                   </p>
                   {quickScenarios.map((scenario) => (
                     <button
@@ -822,30 +819,25 @@ export function MorphingCopilot({
                   ))}
                 </div>
 
-                {/* Dedicated Cyber Defense Demo Button */}
-                <div className="border border-[#D70321]/35 bg-[#FDECEF]/60 p-3.5">
+                {/* Discreet Security Verification Action */}
+                <div className="border border-[#D9DDE1] bg-[#F7F8F9] p-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#D70321]">
-                      <ShieldAlert className="h-4 w-4" aria-hidden="true" />
-                      Démo Cybersécurité &amp; OWASP LLM
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#344450]">
+                      <ShieldCheck
+                        className="h-3.5 w-3.5 text-[#006F43]"
+                        aria-hidden="true"
+                      />
+                      Protection active des échanges
                     </span>
-                    <span className="rounded-full bg-[#D70321] px-2 py-0.5 text-[10px] font-extrabold text-white">
-                      JURY DEMO
-                    </span>
+                    <button
+                      type="button"
+                      disabled={isLoading}
+                      onClick={() => void sendMessage(CYBER_DEMO_PROMPT)}
+                      className="rounded-full border border-[#D9DDE1] bg-white px-2.5 py-1 text-[10px] font-bold text-[#344450] transition-colors hover:border-[#D70321] hover:text-[#D70321] disabled:opacity-50"
+                    >
+                      Tester la sécurité
+                    </button>
                   </div>
-                  <p className="mt-1 text-[11px] text-[#344450]">
-                    Testez en direct le pare-feu anti-Prompt Injection &amp;
-                    sanitization du Co-Pilot.
-                  </p>
-                  <button
-                    type="button"
-                    disabled={isLoading}
-                    onClick={() => void sendMessage(CYBER_DEMO_PROMPT)}
-                    className="mt-2.5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#D70321] px-4 py-2 text-xs font-extrabold text-white transition-colors hover:bg-[#AB0009] disabled:opacity-50"
-                  >
-                    <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Tester le Bouclier Anti-Prompt Injection</span>
-                  </button>
                 </div>
               </div>
             ) : (
@@ -883,9 +875,17 @@ export function MorphingCopilot({
                           </span>
                         </div>
 
-                        {/* Reply Copy */}
+                        {/* Reply Copy (safe inline **bold** formatting, zero dangerouslySetInnerHTML) */}
                         <p className="mt-2 whitespace-pre-line text-xs leading-relaxed text-[#001018]">
-                          {msg.content}
+                          {msg.content.split(/(\*\*[^*]+\*\*)/g).map((part, idx) =>
+                            part.startsWith("**") && part.endsWith("**") ? (
+                              <strong key={idx} className="font-bold text-[#001018]">
+                                {part.slice(2, -2)}
+                              </strong>
+                            ) : (
+                              <React.Fragment key={idx}>{part}</React.Fragment>
+                            )
+                          )}
                         </p>
 
                         {/* 1. Compatibility Verdict Card */}
@@ -973,10 +973,10 @@ export function MorphingCopilot({
                 </span>
                 <div>
                   <p className="text-xs font-extrabold text-[#3643BA]">
-                    Analyse &amp; morphing de la fiche en cours...
+                    Analyse de votre profil en cours...
                   </p>
                   <p className="text-[11px] text-[#344450]">
-                    Vérification Cyber Shield • Calcul compatibilité
+                    Calcul de compatibilité &amp; adaptation de la fiche
                   </p>
                 </div>
               </div>
@@ -1033,7 +1033,7 @@ export function MorphingCopilot({
                   className="h-3 w-3 text-[#006F43]"
                   aria-hidden="true"
                 />
-                Protégé par Decathlon Cyber Shield (Zod + Guard)
+                Échanges vérifiés et protégés — Decathlon Digital
               </span>
               <span>Échap pour fermer</span>
             </p>

@@ -260,7 +260,6 @@ export function BikeCockpitView({
   onAddToCart,
   onOpenSecondLife,
 }: BikeCockpitProps) {
-  const [showPrunedFields, setShowPrunedFields] = useState<boolean>(false);
   const [riderHeightCm, setRiderHeightCm] = useState<number>(177);
   const [riderAndGearKg, setRiderAndGearKg] = useState<number>(76);
   const [justAdded, setJustAdded] = useState<boolean>(false);
@@ -550,82 +549,12 @@ export function BikeCockpitView({
   // =========================================================================
   return (
     <div className="flex flex-col gap-8">
-      {/* 1. Dark Charcoal Engineering Telemetry Header Bar */}
+      {/* 1. Sleek Engineering Telemetry KPI Strip (no header duplication with ProductDnaBanner) */}
       <section
         className="hc-card rounded-none bg-[#142129] text-white"
-        aria-label="Barre de télémétrie ADN Produit Van Rysel"
+        aria-label="Télémétrie clé Van Rysel"
       >
-        <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-3.5">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#3643BA] px-3 py-1 text-xs font-extrabold tracking-wider text-white uppercase">
-              <Sliders className="h-3.5 w-3.5" aria-hidden="true" />
-              Cockpit Atelier Van Rysel
-            </span>
-            <span className="text-xs font-semibold text-slate-300">
-              Complexité technique{" "}
-              <strong className="text-white">
-                {product.dna.complexityScore}/100
-              </strong>
-            </span>
-          </div>
-
-          {/* LIVE PRODUCT DNA BADGE: Real decathlon.fr bug solved! */}
-          <button
-            type="button"
-            onClick={() => setShowPrunedFields((v) => !v)}
-            aria-expanded={showPrunedFields}
-            className="inline-flex items-center gap-2 rounded-full border border-[#02BE8A]/60 bg-[#02BE8A]/15 px-3.5 py-1.5 text-xs font-bold text-[#02BE8A] transition-colors hover:bg-[#02BE8A]/25"
-          >
-            <Filter className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>
-              {product.dna.prunedNoiseCount || 7} champs « non concerné »
-              (batterie/moteur VAE) filtrés automatiquement
-            </span>
-            {showPrunedFields ? (
-              <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-            ) : (
-              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-            )}
-          </button>
-        </div>
-
-        {/* Expandable Pruned Fields Proof Drawer */}
-        {showPrunedFields && (
-          <div className="border-t border-[#263844] bg-[#0F1920] px-5 py-3.5 text-xs">
-            <p className="font-bold text-[#FFCD4E]">
-              Nettoyage Caméléon en direct sur le JSON officiel Decathlon :
-            </p>
-            <p className="mt-1 text-slate-300">
-              Ce vélo gravel est 100% musculaire. Notre analyseur d&apos;ADN a
-              automatiquement purgé les champs e-bike parasites (« non concerné »)
-              qui polluent la fiche classique :
-            </p>
-            <div className="mt-2.5 flex flex-wrap gap-1.5">
-              {(product.dna.prunedFieldsSample.length > 0
-                ? product.dna.prunedFieldsSample
-                : [
-                    "Capacité batterie : non concerné",
-                    "Couple moteur : non concerné",
-                    "Position moteur : non concerné",
-                    "Autonomie électrique : non concerné",
-                    "Temps de charge : non concerné",
-                    "Écran VAE : non concerné",
-                    "Assistance marche : non concerné",
-                  ]
-              ).map((field, idx) => (
-                <span
-                  key={idx}
-                  className="rounded-full border border-slate-700 bg-[#1A2A34] px-2.5 py-0.5 text-[11px] font-medium text-slate-300 line-through decoration-[#D70321]"
-                >
-                  {field}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Quick Telemetry KPI Strip */}
-        <div className="grid grid-cols-2 divide-x divide-[#263844] border-t border-[#263844] text-xs sm:grid-cols-4">
+        <div className="grid grid-cols-2 divide-x divide-[#263844] text-xs sm:grid-cols-4">
           <div className="px-4 py-2.5">
             <span className="block text-[10px] font-bold tracking-wider text-slate-400 uppercase">
               Poids Taille {activeSku?.sizeLabel ?? selectedSize}

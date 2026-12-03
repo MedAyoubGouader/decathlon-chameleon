@@ -262,7 +262,7 @@ export function ChameleonExperience() {
       if (appliedLabels.length > 0) {
         showToast(
           "morph",
-          `Co-Pilot Morph appliqué : ${appliedLabels.slice(0, 3).join(" · ")}`
+          `Fiche adaptée en direct : ${appliedLabels.slice(0, 3).join(" · ")}`
         );
       }
     },
@@ -291,7 +291,14 @@ export function ChameleonExperience() {
       />
 
       {/* Live Toast Feedback for Cart & AI Morphing */}
-      <div aria-live="polite" className="pointer-events-none fixed top-24 left-1/2 z-50 -translate-x-1/2 px-4">
+      <div
+        aria-live="polite"
+        className={`pointer-events-none fixed top-20 z-[70] px-4 transition-all ${
+          copilotOpen
+            ? "left-6 right-auto max-w-[calc(100vw-480px)]"
+            : "left-1/2 -translate-x-1/2"
+        }`}
+      >
         <AnimatePresence>
           {toast && (
             <motion.div
@@ -312,7 +319,8 @@ export function ChameleonExperience() {
       </div>
 
       {/* Main Polymorphic Chameleon Stage */}
-      <main id="main-product-content" className="flex-1">
+      <main id="main-product-content" className="flex-1 overflow-x-clip">
+        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
         <AnimatePresence mode="wait">
           <motion.div
             key={product.slug}
@@ -369,6 +377,7 @@ export function ChameleonExperience() {
             )}
           </motion.div>
         </AnimatePresence>
+        </div>
 
         {/* Ecosystem & AI Reviews Sections (hidden in Anti-Cognitive-Overload Zen Mode) */}
         {!a11y.zenMode && (
@@ -392,31 +401,31 @@ export function ChameleonExperience() {
         )}
       </main>
 
-      {/* Clean Decathlon Digital Hackathon Footer */}
+      {/* Clean Decathlon Digital Footer */}
       <footer className="border-t border-[#D9DDE1] bg-[#142129] text-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 sm:px-6 md:flex-row md:items-center md:justify-between">
           <div>
             <p className="font-[family-name:var(--font-jakarta)] text-base font-extrabold tracking-tight">
-              DECATHLON <span className="text-[#FFCD4E]">MORPH</span> — Smart
-              Description Caméléon
+              DECATHLON <span className="text-[#FFCD4E]">•</span> Le sport,
+              adapté à chacun
             </p>
             <p className="mt-1 text-xs text-[#D9DDE1]">
-              Nuit de l&apos;Info 2026 • Défi Decathlon Digital • Équipe
-              Ingénierie (2 Cyber · 1 Data/IA · 1 DevOps)
+              Faire bouger les gens grâce aux merveilles du sport • Retrait 1h
+              en magasin &amp; Ateliers certifiés
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
             <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1">
               <Layers className="h-3.5 w-3.5 text-[#FFCD4E]" />
-              Vitamin Play UI
+              Fiche adaptative
             </span>
             <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1">
               <Cpu className="h-3.5 w-3.5 text-[#02BE8A]" />
-              Co-Pilot Hybride 0ms
+              Coach Sportif IA
             </span>
             <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1">
               <ShieldCheck className="h-3.5 w-3.5 text-[#5261E0]" />
-              Anti-Prompt Injection & CSP
+              Accessibilité WCAG AAA &amp; Sécurité
             </span>
           </div>
         </div>

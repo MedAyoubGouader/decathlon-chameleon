@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Decathlon Morph — Description Produit Caméléon | Nuit de l'Info 2026",
+  title: "Decathlon — Expérience Produit Adaptative",
   description:
-    "Expérience e-commerce polymorphe pilotée par Product DNA, IA Contextuelle sécurisée et Accessibilité Augmentée pour le défi Decathlon Digital.",
+    "Découvrez une fiche produit Decathlon qui s'adapte à votre sport, votre niveau et votre confort de lecture.",
 };
 
 export default function RootLayout({

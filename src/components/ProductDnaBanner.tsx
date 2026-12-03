@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import {
-  Dna,
+  Layers,
   SlidersHorizontal,
   Filter,
   Sparkles,
@@ -24,9 +24,9 @@ interface ProductDnaBannerProps {
 }
 
 const LEVELS: Array<{ id: ExpertiseLevel; label: string; hint: string }> = [
-  { id: "beginner", label: "Débutant", hint: "Simple & rassurant" },
-  { id: "intermediate", label: "Intermédiaire", hint: "Équilibré & pratique" },
-  { id: "expert", label: "Expert", hint: "Specs & ingénierie" },
+  { id: "beginner", label: "Débutant", hint: "Simple et clair" },
+  { id: "intermediate", label: "Intermédiaire", hint: "Équilibré et pratique" },
+  { id: "expert", label: "Expert", hint: "Détails techniques avancés" },
 ];
 
 export function ProductDnaBanner({
@@ -39,100 +39,82 @@ export function ProductDnaBanner({
 }: ProductDnaBannerProps) {
   const [showDnaDetails, setShowDnaDetails] = useState(false);
   const { dna } = product;
+  const dark = dna.isDarkCockpit && !zenMode;
 
   return (
     <section
-      aria-label="Moteur Caméléon Product DNA et Niveau d'expertise"
+      aria-label="Personnalisation de la fiche produit"
       className={cn(
         "border-b transition-colors",
-        dna.isDarkCockpit && !zenMode
-          ? "border-[#1A2A34] bg-[#142129] text-white"
+        dark
+          ? "border-[#1E2E39] bg-[#142129] text-white"
           : "border-[#D9DDE1] bg-[#F7F8F9] text-[#001018]"
       )}
     >
-      <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
-        {/* Left: Computed Product DNA Telemetry */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5 px-4 py-2 sm:px-6">
+        {/* Left: Adaptive View Mode & Smart Filtering */}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowDnaDetails((v) => !v)}
+            aria-expanded={showDnaDetails}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold tracking-wide",
-              dna.isDarkCockpit && !zenMode
-                ? "bg-[#3643BA] text-white"
-                : "bg-[#E3E6FC] text-[#3643BA]"
+              "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold tracking-wide transition-colors cursor-pointer",
+              dark
+                ? "bg-[#3643BA] text-white hover:bg-[#313DAA]"
+                : "bg-[#E3E6FC] text-[#3643BA] hover:bg-[#D5DAFB]"
             )}
           >
-            <Dna className="h-3.5 w-3.5" />
-            <span>{dna.layoutModeLabel}</span>
-          </div>
+            <Layers className="h-3.5 w-3.5" />
+            <span>Vue {dna.layoutModeLabel}</span>
+            {showDnaDetails ? (
+              <ChevronUp className="h-3 w-3" />
+            ) : (
+              <ChevronDown className="h-3 w-3" />
+            )}
+          </button>
 
-          {!zenMode && (
-            <>
-              <span
-                className={cn(
-                  "inline-flex items-center gap-1.5 text-xs font-semibold",
-                  dna.isDarkCockpit ? "text-[#D9DDE1]" : "text-[#344450]"
-                )}
-              >
-                <span>Indice technicité :</span>
-                <strong className="font-extrabold tabular-nums">
-                  {dna.complexityScore}/100
-                </strong>
-              </span>
-
-              {dna.prunedNoiseCount > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setShowDnaDetails((v) => !v)}
-                  className={cn(
-                    "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer",
-                    dna.isDarkCockpit
-                      ? "bg-[#02BE8A]/15 text-[#02BE8A] hover:bg-[#02BE8A]/25"
-                      : "bg-[#E6F8F2] text-[#006F43] hover:bg-[#CFF3E6]"
-                  )}
-                  aria-expanded={showDnaDetails}
-                >
-                  <Filter className="h-3 w-3" />
-                  <span>
-                    {dna.prunedNoiseCount} champs &laquo; non concerné &raquo; filtrés
-                  </span>
-                  {showDnaDetails ? (
-                    <ChevronUp className="h-3 w-3" />
-                  ) : (
-                    <ChevronDown className="h-3 w-3" />
-                  )}
-                </button>
+          {!zenMode && dna.prunedNoiseCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowDnaDetails((v) => !v)}
+              className={cn(
+                "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer",
+                dark
+                  ? "bg-[#02BE8A]/15 text-[#02BE8A] hover:bg-[#02BE8A]/25"
+                  : "bg-[#E6F8F2] text-[#006F43] hover:bg-[#CFF3E6]"
               )}
-            </>
+            >
+              <Filter className="h-3 w-3" />
+              <span>
+                Fiche épurée • {dna.prunedNoiseCount} infos hors sujet masquées
+              </span>
+            </button>
           )}
         </div>
 
-        {/* Right: Real-time AI Expertise Level Switcher + Audio button */}
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5 text-xs font-bold">
+        {/* Right: Single-Row Sport Level Switcher + Audio */}
+        <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-1 text-[11px] font-bold sm:flex">
             <SlidersHorizontal
               className={cn(
                 "h-3.5 w-3.5",
-                dna.isDarkCockpit && !zenMode ? "text-[#FFCD4E]" : "text-[#3643BA]"
+                dark ? "text-[#FFCD4E]" : "text-[#3643BA]"
               )}
             />
-            <span
-              className={cn(
-                "hidden sm:inline",
-                dna.isDarkCockpit && !zenMode ? "text-[#D9DDE1]" : "text-[#344450]"
-              )}
-            >
-              Discours IA :
+            <span className={dark ? "text-[#D9DDE1]" : "text-[#344450]"}>
+              Votre niveau :
             </span>
           </div>
 
           <div
             role="radiogroup"
-            aria-label="Choisir votre niveau sportif pour adapter la description"
+            aria-label="Adapter la fiche à votre niveau sportif"
             className={cn(
               "inline-flex rounded-full p-0.5",
-              dna.isDarkCockpit && !zenMode
-                ? "bg-[#1A2A34] border border-[#344450]"
-                : "bg-white border border-[#D9DDE1]"
+              dark
+                ? "border border-[#344450] bg-[#1A2A34]"
+                : "border border-[#D9DDE1] bg-white"
             )}
           >
             {LEVELS.map((item) => {
@@ -146,10 +128,10 @@ export function ProductDnaBanner({
                   onClick={() => onChangeLevel(item.id)}
                   title={item.hint}
                   className={cn(
-                    "inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold transition-all cursor-pointer",
+                    "inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold transition-all cursor-pointer",
                     active
                       ? "bg-[#3643BA] text-white shadow-xs"
-                      : dna.isDarkCockpit && !zenMode
+                      : dark
                         ? "text-[#D9DDE1] hover:text-white"
                         : "text-[#344450] hover:text-[#3643BA]"
                   )}
@@ -166,50 +148,50 @@ export function ProductDnaBanner({
             onClick={onToggleAudio}
             aria-pressed={audioPlaying}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer",
+              "inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold transition-colors cursor-pointer",
               audioPlaying
                 ? "bg-[#D70321] text-white"
-                : dna.isDarkCockpit && !zenMode
+                : dark
                   ? "bg-white/10 text-white hover:bg-white/20"
-                  : "bg-white border border-[#D9DDE1] text-[#001018] hover:border-[#3643BA] hover:text-[#3643BA]"
+                  : "border border-[#D9DDE1] bg-white text-[#001018] hover:border-[#3643BA] hover:text-[#3643BA]"
             )}
             title="Écouter le résumé audio adapté à votre niveau"
           >
             {audioPlaying ? (
               <>
                 <Square className="h-3 w-3 fill-current" />
-                <span>Stop audio</span>
+                <span>Stop</span>
               </>
             ) : (
               <>
                 <Volume2 className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Résumé audio</span>
+                <span className="hidden md:inline">Écouter</span>
               </>
             )}
           </button>
         </div>
       </div>
 
-      {/* Expandable Product DNA Engineering Drawer (great for jury demo!) */}
+      {/* Expandable Smart Adaptation Transparency Drawer */}
       {showDnaDetails && !zenMode && (
         <div
           className={cn(
             "border-t px-4 py-3 text-xs sm:px-6",
-            dna.isDarkCockpit
+            dark
               ? "border-[#1A2A34] bg-[#0E181F] text-[#D9DDE1]"
               : "border-[#D9DDE1] bg-white text-[#344450]"
           )}
         >
-          <div className="mx-auto grid max-w-7xl gap-3 md:grid-cols-3">
+          <div className="mx-auto grid max-w-7xl gap-4 md:grid-cols-3">
             <div>
               <p className="font-bold uppercase tracking-wider text-[#02BE8A]">
-                Pourquoi cette interface ?
+                Interface adaptée à ce produit
               </p>
               <p className="mt-1 leading-relaxed">{dna.layoutRationale}</p>
             </div>
             <div>
               <p className="font-bold uppercase tracking-wider text-[#FFCD4E]">
-                Modules activés dynamiquement
+                Outils activés pour vous aider
               </p>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {dna.activeModules.map((m) => (
@@ -217,7 +199,7 @@ export function ProductDnaBanner({
                     key={m}
                     className={cn(
                       "rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
-                      dna.isDarkCockpit
+                      dark
                         ? "bg-[#1A2A34] text-white"
                         : "bg-[#F5F4F5] text-[#001018]"
                     )}
@@ -228,14 +210,13 @@ export function ProductDnaBanner({
               </div>
             </div>
             <div>
-              <p className="font-bold uppercase tracking-wider text-[#D70321]">
-                Bruit JSON éliminé automatiquement
+              <p className="font-bold uppercase tracking-wider text-[#02BE8A]">
+                Caractéristiques non pertinentes masquées
               </p>
               <p className="mt-1 opacity-90">
-                Champs inutiles masqués pour éviter la surcharge :{" "}
-                <span className="font-mono text-[11px]">
-                  {dna.prunedFieldsSample.join(", ")}
-                </span>
+                {dna.prunedNoiseCount > 0
+                  ? `Nous avons automatiquement masqué ${dna.prunedNoiseCount} lignes « non concerné » (${dna.prunedFieldsSample.slice(0, 4).join(", ")}…) pour garder uniquement l'essentiel.`
+                  : "Toutes les caractéristiques de cet article sont pertinentes et affichées."}
               </p>
             </div>
           </div>
