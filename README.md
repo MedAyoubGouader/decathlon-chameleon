@@ -7,7 +7,7 @@
 
 ## Liens du projet
 
-- **Application déployée (URL en ligne)** : `https://A-COMPLETER-VOTRE-URL.vercel.app` *(remplacer après déploiement)*
+- **Application déployée (URL en ligne)** : [https://decathlon-chameleon.vercel.app](https://decathlon-chameleon.vercel.app)
 - **Code source (Dépôt Git)** : [https://github.com/MedAyoubGouader/decathlon-chameleon](https://github.com/MedAyoubGouader/decathlon-chameleon)
 - **Documentation sécurité détaillée** : [SECURITY.md](./SECURITY.md)
 
