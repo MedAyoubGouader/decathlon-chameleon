@@ -8,7 +8,7 @@
 ## Liens du projet
 
 - **Application déployée (URL en ligne)** : `https://A-COMPLETER-VOTRE-URL.vercel.app` *(remplacer après déploiement)*
-- **Code source (Dépôt Git)** : `https://github.com/A-COMPLETER-VOTRE-COMPTE/decathlon-smart-description` *(remplacer après push)*
+- **Code source (Dépôt Git)** : [https://github.com/MedAyoubGouader/decathlon-chameleon](https://github.com/MedAyoubGouader/decathlon-chameleon)
 - **Documentation sécurité détaillée** : [SECURITY.md](./SECURITY.md)
 
 ---
