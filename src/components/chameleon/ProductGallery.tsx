@@ -29,6 +29,7 @@ import type {
   ProductColorVariant,
 } from "@/types/product";
 import { cn } from "@/lib/cn";
+import { Product3DViewer } from "./Product3DViewer";
 
 export interface PhotoHotspot {
   id: string;
@@ -160,7 +161,7 @@ const PHOTO_HOTSPOTS: Record<ChameleonArchetype, PhotoHotspot[]> = {
       id: "fabric",
       label: "Toile brevetée Fresh&Black",
       xPercent: 50,
-      yPercent: 30,
+      yPercent: 27,
       metric: "99 % obscurité • -17 °C",
       beginner:
         "Bloque le soleil du matin pour dormir au frais et dans le noir jusqu'à midi.",
@@ -172,28 +173,67 @@ const PHOTO_HOTSPOTS: Record<ChameleonArchetype, PhotoHotspot[]> = {
     {
       id: "easy",
       label: "Système Easy 2 secondes",
-      xPercent: 30,
-      yPercent: 52,
+      xPercent: 28,
+      yPercent: 51,
       metric: "Montage 15 s • Repliage guidé",
       beginner:
         "Tirez sur les 2 cordelettes : votre tente s'ouvre toute seule comme un parapluie.",
       intermediate:
-        "Fini les arceaux cassés ou le repliage en 8 impossible : bouton-poussoir intuitif.",
+        "Fini le pliage en 8 impossible : appuyez sur les 2 boutons poussoirs pour replier.",
       expert:
-        "Structure autoportante pré-assemblée à moyeux verrouillables, testée vent 50 km/h.",
+        "Structure autoportante pré-assemblée à moyeux verrouillables et poulies guidées.",
+    },
+    {
+      id: "chamber",
+      label: "Chambre 2 places & rangements",
+      xPercent: 57,
+      yPercent: 55,
+      metric: "205 × 145 cm • H 110 cm",
+      beginner:
+        "De la place pour 2 grands matelas + poches filet et crochet lampe au plafond.",
+      intermediate:
+        "Chambre respirante spacieuse (205 × 145 cm) avec 2 poches intérieures et moustiquaire.",
+      expert:
+        "Volume utile 2,97 m² + hauteur crête 110 cm, compatible 2 matelas 70 cm ou double 140 cm.",
+    },
+    {
+      id: "vents",
+      label: "Ventilations mécaniques",
+      xPercent: 68,
+      yPercent: 37,
+      metric: "Flux d'air anti-condensation",
+      beginner:
+        "L'air circule naturellement la nuit pour éviter la buée et garder la tente fraîche.",
+      intermediate:
+        "2 aérations latérales réglables de l'intérieur + espace sous double-toit traversant.",
+      expert:
+        "Convection naturelle double-flux (entrées basses + extracteurs hauts) réduisant la condensation.",
     },
     {
       id: "floor",
-      label: "Imperméabilité tropicale",
-      xPercent: 68,
-      yPercent: 66,
+      label: "Tapis de sol & imperméabilité",
+      xPercent: 67,
+      yPercent: 69,
       metric: "2 000 mm / Sol 5 000 mm",
       beginner:
-        "Reste 100 % au sec même sous un gros orage d'été ou sur herbe mouillée.",
+        "Reste 100 % au sec même sous un gros orage d'été ou sur herbe détrempée.",
       intermediate:
-        "Coutures entièrement étanchées par bandes thermocollées et double toit ventilé.",
+        "Coutures entièrement étanchées par bandes thermocollées et jupe Bleu Canard protectrice.",
       expert:
-        "Validation colonne d'eau 2 000 mm toit / 5 000 mm tapis + douche labo 200 L/h/m².",
+        "Colonne d'eau 2 000 mm toit / 5 000 mm tapis PE 120 g/m² — validée douche 200 L/h/m².",
+    },
+    {
+      id: "poles",
+      label: "Arceaux fibre & haubans Force 6",
+      xPercent: 37,
+      yPercent: 36,
+      metric: "Vent 50 km/h • Pièces 10 ans",
+      beginner:
+        "Reste stable même quand le vent souffle fort — et chaque arceau se remplace facilement.",
+      intermediate:
+        "Arceaux en fibre de verre souples testés en soufflerie à 50 km/h (Force 6).",
+      expert:
+        "Architecture dôme croisée à haute élasticité + réparabilité 8,9/10 (SAV pièces 10 ans).",
     },
   ],
 };
@@ -736,11 +776,11 @@ export function ProductGallery({
                   <RotateCw
                     className={cn(
                       "h-3 w-3",
-                      studioMode === "spin" && isAutoSpinning && "animate-spin"
+                      studioMode === "spin" && !reducedMotion && "animate-spin"
                     )}
                     aria-hidden="true"
                   />
-                  <span>360°</span>
+                  <span>360° 3D</span>
                 </button>
               )}
 
@@ -828,8 +868,14 @@ export function ProductGallery({
           </div>
         )}
 
-        {/* MAIN PRODUCT VISUAL */}
-        {isCurrentBroken ? (
+        {/* MAIN PRODUCT VISUAL OR LIVE 3D 360° WEBGL VIEWER */}
+        {studioMode === "spin" && !zenMode ? (
+          <Product3DViewer
+            archetype={resolvedArchetype}
+            swatchHex={selectedVariant?.swatchHex}
+            reducedMotion={reducedMotion}
+          />
+        ) : isCurrentBroken ? (
           <StudioFallbackSvg productName={productName} isDark={isDark} />
         ) : (
           <div className="relative h-full w-full overflow-hidden">
@@ -1070,6 +1116,7 @@ export function ProductGallery({
                       role="option"
                       aria-selected={isActive}
                       onClick={() => {
+                        if (studioMode === "spin") setStudioMode("hotspots");
                         setActiveIndex(idx);
                         if (idx !== 0) setActiveHotspotId(null);
                       }}
