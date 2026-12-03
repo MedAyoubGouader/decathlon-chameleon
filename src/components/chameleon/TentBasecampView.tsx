@@ -29,6 +29,7 @@ import type {
 import type { AccessibilityState } from "@/types/accessibility";
 import { cn } from "@/lib/cn";
 import { ProductGallery } from "./ProductGallery";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 
 export interface TentBasecampProps {
   product: SmartProduct;
@@ -538,19 +539,16 @@ export function TentBasecampView({
         className="hc-card overflow-hidden rounded-none border border-[#012B49] bg-[#012B49] text-white"
         aria-label="Simulateur interactif Fresh and Black soleil et orage"
       >
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/15 px-5 py-4 sm:px-6">
-          <div>
-            <span className="text-[11px] font-extrabold tracking-wider text-[#02BE8A] uppercase">
-              Simulateur Météo Fresh&amp;Black en Coupe
-            </span>
-            <h2 className="font-display text-xl font-extrabold text-white">
-              Testez la technologie Fresh&amp;Black face aux éléments
-            </h2>
-          </div>
-
+        <div className="border-b border-white/15 px-5 py-4 sm:px-6">
+          <SectionHeader
+            dark
+            eyebrow="Simulateur Météo Fresh&Black"
+            title="Testez la technologie Fresh&Black face aux éléments"
+            description="Comparez en coupe interactive le comportement de la toile sous canicule 35 °C (99 % obscurité, -17 °C) ou sous orage avec vent 50 km/h."
+          />
           {/* Dual Environment Toggle Pills */}
           <div
-            className="flex flex-wrap gap-2"
+            className="mt-3 flex flex-wrap gap-2"
             role="radiogroup"
             aria-label="Conditions météo simulées"
           >

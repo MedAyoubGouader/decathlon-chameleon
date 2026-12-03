@@ -19,6 +19,7 @@ import type {
   SmartProduct,
 } from "@/types/product";
 import { cn } from "@/lib/cn";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 
 export interface SmartDynamicDescriptionProps {
   product: SmartProduct;
@@ -248,53 +249,49 @@ export function SmartDynamicDescription({
       aria-label="Description intelligente et interactive du produit"
       className="hc-card border border-[#D9DDE1] bg-white"
     >
-      {/* Top Interactive Header + Mode Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFF1F3] bg-[#F7F8F9] px-5 py-3.5">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#3643BA] px-3 py-1 text-[11px] font-extrabold text-white">
-            <Sparkles className="h-3.5 w-3.5 text-[#FFCD4E]" aria-hidden="true" />
-            <span>{LEVEL_BADGE[level].label}</span>
-          </span>
-          <span className="text-xs font-medium text-[#595959]">
-            {LEVEL_BADGE[level].desc}
-          </span>
-        </div>
-
-        {/* 3 Smart Reading Mode Tabs */}
-        <div
-          role="tablist"
-          aria-label="Modes de lecture de la description"
-          className="inline-flex rounded-full border border-[#D9DDE1] bg-white p-0.5"
-        >
-          {(
-            [
-              { id: "fast", label: "En 10 s", icon: Zap },
-              { id: "story", label: "Histoire & Jargon", icon: BookOpen },
-              { id: "fit", label: "Fait pour vous ?", icon: HelpCircle },
-            ] as const
-          ).map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setActiveTab(tab.id)}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-all cursor-pointer",
-                  active
-                    ? "bg-[#001018] text-white shadow-xs"
-                    : "text-[#344450] hover:text-[#3643BA]"
-                )}
-              >
-                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
+      {/* Top Interactive Header + Hover-Reveal Description + Mode Tabs */}
+      <div className="border-b border-[#EFF1F3] bg-[#F7F8F9] px-5 py-4 sm:px-6">
+        <SectionHeader
+          eyebrow={LEVEL_BADGE[level].label}
+          title="Comprendre ce produit en un coup d'œil"
+          description={`${LEVEL_BADGE[level].desc}. Basculez entre la synthèse 10 s, le traducteur de termes techniques et notre avis honnête pour vérifier si ce produit vous correspond.`}
+          rightSlot={
+            <div
+              role="tablist"
+              aria-label="Modes de lecture de la description"
+              className="inline-flex rounded-full border border-[#D9DDE1] bg-white p-0.5"
+            >
+              {(
+                [
+                  { id: "fast", label: "En 10 s", icon: Zap },
+                  { id: "story", label: "Histoire & Jargon", icon: BookOpen },
+                  { id: "fit", label: "Fait pour vous ?", icon: HelpCircle },
+                ] as const
+              ).map((tab) => {
+                const Icon = tab.icon;
+                const active = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-all cursor-pointer",
+                      active
+                        ? "bg-[#001018] text-white shadow-xs"
+                        : "text-[#344450] hover:text-[#3643BA]"
+                    )}
+                  >
+                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          }
+        />
       </div>
 
       {/* Animated Morphing Body */}

@@ -14,6 +14,7 @@ import {
   Info,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 import type { SmartProduct } from "@/types/product";
 
 export interface SecondLifeCardProps {
@@ -147,47 +148,32 @@ export function SecondLifeCard({
         </div>
       )}
 
-      {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#EFF1F3] px-5 py-5 sm:px-6">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F9F3] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#006F43]">
-              <Recycle className="h-3.5 w-3.5" aria-hidden="true" />
-              Circularité &amp; Durabilité Decathlon
-            </span>
-            {secondLife.workshopEligible && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E3E6FC] px-3 py-1 text-xs font-semibold text-[#3643BA]">
-                <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
-                Éligible Atelier Decathlon
-              </span>
-            )}
-          </div>
-          <h2
-            id="second-life-heading"
-            className="font-display text-xl font-extrabold tracking-tight text-[#001018] sm:text-2xl"
-          >
-            Réparabilité, Rachat &amp; Seconde Vie
-          </h2>
-          <p className="text-sm text-[#595959]">
-            Anticipez la valeur réelle de votre équipement sur toute sa durée de
-            vie.
-          </p>
-        </div>
-
-        {/* Warranty Pill */}
-        <button
-          type="button"
-          onClick={() => setWarrantyExpanded((prev) => !prev)}
-          aria-expanded={warrantyExpanded}
-          className="inline-flex items-center gap-2 rounded-full border border-[#D9DDE1] bg-[#F5F4F5] px-4 py-2 text-left text-xs font-bold text-[#001018] transition-colors hover:border-[#3643BA] hover:bg-[#E3E6FC]/50"
-        >
-          <ShieldCheck
-            className="h-4 w-4 shrink-0 text-[#3643BA]"
-            aria-hidden="true"
-          />
-          <span>{secondLife.warrantyHeadline}</span>
-          <Info className="h-3.5 w-3.5 text-[#595959]" aria-hidden="true" />
-        </button>
+      {/* Header with Hover-Reveal Description */}
+      <div className="border-b border-[#EFF1F3] px-5 py-5 sm:px-6">
+        <SectionHeader
+          eyebrow={
+            secondLife.workshopEligible
+              ? "Circularité & Ateliers Decathlon"
+              : "Circularité & Durabilité Decathlon"
+          }
+          title="Réparabilité, Rachat & Seconde Vie"
+          description="Estimez la valeur de reprise de votre équipement sur 1 à 3 ans, consultez les pièces détachées officielles et découvrez nos options Seconde Vie ou recyclage."
+          rightSlot={
+            <button
+              type="button"
+              onClick={() => setWarrantyExpanded((prev) => !prev)}
+              aria-expanded={warrantyExpanded}
+              className="inline-flex items-center gap-2 rounded-full border border-[#D9DDE1] bg-[#F5F4F5] px-4 py-2 text-left text-xs font-bold text-[#001018] transition-colors hover:border-[#3643BA] hover:bg-[#E3E6FC]/50 cursor-pointer"
+            >
+              <ShieldCheck
+                className="h-4 w-4 shrink-0 text-[#3643BA]"
+                aria-hidden="true"
+              />
+              <span>{secondLife.warrantyHeadline}</span>
+              <Info className="h-3.5 w-3.5 text-[#595959]" aria-hidden="true" />
+            </button>
+          }
+        />
       </div>
 
       {warrantyExpanded && (

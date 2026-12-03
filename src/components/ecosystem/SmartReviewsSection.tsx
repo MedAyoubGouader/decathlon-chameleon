@@ -13,6 +13,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 import type {
   CustomerReview,
   ExpertiseLevel,
@@ -302,40 +303,27 @@ export function SmartReviewsSection({
       aria-labelledby="smart-reviews-heading"
       className="hc-card border border-[#D9DDE1] bg-white"
     >
-      {/* Top Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EFF1F3] px-5 py-5 sm:px-6">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E3E6FC] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#3643BA]">
-              <Users className="h-3.5 w-3.5" aria-hidden="true" />
-              Avis Clients Intelligents
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F9F3] px-3 py-1 text-xs font-bold text-[#006F43]">
-              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              {synthesis.avgTrustScore}% avis authentiques vérifiés
-            </span>
-          </div>
-          <h2
-            id="smart-reviews-heading"
-            className="font-display text-xl font-extrabold tracking-tight text-[#001018] sm:text-2xl"
-          >
-            Retours terrain filtrés par profil sportif
-          </h2>
-        </div>
-
-        {/* Global Score Pill */}
-        <div className="flex items-center gap-3 bg-[#F5F4F5] px-4 py-2.5">
-          <div className="text-right">
-            <p className="font-display text-2xl font-extrabold leading-none text-[#001018]">
-              {product.rating.toFixed(1)}
-              <span className="text-sm font-semibold text-[#595959]">/5</span>
-            </p>
-            <p className="mt-0.5 text-[11px] font-medium text-[#595959]">
-              {product.reviewCount} avis vérifiés
-            </p>
-          </div>
-          <StarRating rating={product.rating} />
-        </div>
+      {/* Top Header with Hover-Reveal Description */}
+      <div className="border-b border-[#EFF1F3] px-5 py-5 sm:px-6">
+        <SectionHeader
+          eyebrow={`Avis Vérifiés • ${synthesis.avgTrustScore}% authentiques`}
+          title="Retours terrain filtrés par profil sportif"
+          description="Comparez les retours de sportifs ayant exactement votre niveau (Débutant, Intermédiaire ou Expert) avec synthèse automatique des points forts et points de vigilance."
+          rightSlot={
+            <div className="flex items-center gap-3 bg-[#F5F4F5] px-4 py-2.5">
+              <div className="text-right">
+                <p className="font-display text-2xl font-extrabold leading-none text-[#001018]">
+                  {product.rating.toFixed(1)}
+                  <span className="text-sm font-semibold text-[#595959]">/5</span>
+                </p>
+                <p className="mt-0.5 text-[11px] font-medium text-[#595959]">
+                  {product.reviewCount} avis vérifiés
+                </p>
+              </div>
+              <StarRating rating={product.rating} />
+            </div>
+          }
+        />
       </div>
 
       {/* IA Synthèse des Avis Banner */}

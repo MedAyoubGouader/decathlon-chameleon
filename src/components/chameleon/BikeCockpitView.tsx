@@ -30,6 +30,7 @@ import type {
 import type { AccessibilityState } from "@/types/accessibility";
 import { cn } from "@/lib/cn";
 import { ProductGallery } from "./ProductGallery";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 
 export interface BikeCockpitProps {
   product: SmartProduct;
@@ -858,23 +859,23 @@ export function BikeCockpitView({
         className="hc-card overflow-hidden rounded-none border border-[#263844] bg-[#142129] text-white"
         aria-label="Radiographie interactive des composants du vélo gravel"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#263844] px-5 py-4 sm:px-6">
-          <div>
-            <span className="text-[11px] font-extrabold tracking-wider text-[#02BE8A] uppercase">
-              Radiographie X-Ray • Synchronisée Co-Pilote IA
-            </span>
-            <h2 className="font-display text-xl font-extrabold text-white">
-              Inspectez les 6 composants clés du Gravel SRAM Apex
-            </h2>
-          </div>
-          <span className="rounded-full border border-[#3643BA] bg-[#3643BA]/25 px-3.5 py-1 text-xs font-bold text-[#E3E6FC]">
-            Discours adapté :{" "}
-            {level === "beginner"
-              ? "Débutant"
-              : level === "intermediate"
-                ? "Intermédiaire"
-                : "Expert"}
-          </span>
+        <div className="border-b border-[#263844] px-5 py-4 sm:px-6">
+          <SectionHeader
+            dark
+            eyebrow="Radiographie X-Ray Interactive"
+            title="Inspectez les 6 composants clés du Gravel SRAM Apex"
+            description="Cliquez sur chaque pastille lumineuse du vélo pour zoomer sur la fiche technique du composant, traduite instantanément pour votre niveau."
+            rightSlot={
+              <span className="rounded-full border border-[#3643BA] bg-[#3643BA]/25 px-3.5 py-1 text-xs font-bold text-[#E3E6FC]">
+                Niveau :{" "}
+                {level === "beginner"
+                  ? "Débutant"
+                  : level === "intermediate"
+                    ? "Intermédiaire"
+                    : "Expert"}
+              </span>
+            }
+          />
         </div>
 
         <div className="grid lg:grid-cols-12">
@@ -1314,23 +1315,22 @@ export function BikeCockpitView({
         className="hc-card rounded-none border border-[#D9DDE1] bg-white p-5 sm:p-6"
         aria-label="Calculateur morphologique taille de cadre, poids exact et charge maximale"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFF1F3] pb-4">
-          <div>
-            <span className="text-[11px] font-extrabold tracking-wider text-[#3643BA] uppercase">
-              Calculateur Morphologique Atelier
-            </span>
-            <h2 className="font-display text-xl font-extrabold text-[#001018]">
-              Taille exacte, poids réel & contrôle charge max 110 kg
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={() => onSelectSize(recommendedSize)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#3643BA] px-4 py-2 text-xs font-extrabold text-white transition-colors hover:bg-[#313DAA]"
-          >
-            <span>Appliquer la taille {recommendedSize}</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
+        <div className="border-b border-[#EFF1F3] pb-4">
+          <SectionHeader
+            eyebrow="Calculateur Morphologique Atelier"
+            title="Taille exacte, poids réel & contrôle charge max 110 kg"
+            description="Faites glisser votre taille et votre poids équipé (cycliste + sacoches) pour trouver votre cadre idéal, votre hauteur de selle et votre marge sous les 110 kg."
+            rightSlot={
+              <button
+                type="button"
+                onClick={() => onSelectSize(recommendedSize)}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#3643BA] px-4 py-2 text-xs font-extrabold text-white transition-colors hover:bg-[#313DAA] cursor-pointer"
+              >
+                <span>Appliquer la taille {recommendedSize}</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            }
+          />
         </div>
 
         <div className="mt-5 grid gap-6 lg:grid-cols-12">
