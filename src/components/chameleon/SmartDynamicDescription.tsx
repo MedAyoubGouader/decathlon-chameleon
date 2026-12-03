@@ -295,7 +295,7 @@ export function SmartDynamicDescription({
       </div>
 
       {/* Animated Morphing Body */}
-      <div className="p-5 sm:p-6">
+      <div className="p-4 sm:p-5">
         <AnimatePresence mode="wait">
           <motion.div
             key={`${product.slug}-${level}-${activeTab}`}
@@ -306,28 +306,28 @@ export function SmartDynamicDescription({
           >
             {/* TAB 1: 10-Second Visual Synthesis */}
             {activeTab === "fast" && (
-              <div className="grid gap-6 lg:grid-cols-12">
-                <div className="space-y-4 lg:col-span-7">
+              <div className="grid gap-5 lg:grid-cols-12">
+                <div className="space-y-3.5 lg:col-span-7">
                   <div>
-                    <h2 className="font-display text-xl font-extrabold leading-tight text-[#001018] sm:text-2xl">
+                    <h2 className="font-display text-lg font-extrabold leading-tight text-[#001018] sm:text-xl">
                       {copy.headline}
                     </h2>
-                    <p className="mt-2 text-sm leading-relaxed text-[#344450]">
+                    <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-[#344450]">
                       {renderInteractiveText(copy.summary)}
                     </p>
                   </div>
 
-                  {/* 3 Animated Key Takeaways */}
-                  <div className="grid gap-2.5 sm:grid-cols-3">
+                  {/* 3 Concise Key Takeaways */}
+                  <div className="grid gap-2 sm:grid-cols-3">
                     {copy.keyTakeaways.slice(0, 3).map((point, idx) => (
                       <div
                         key={idx}
-                        className="border-l-3 border-[#3643BA] bg-[#F5F4F5] p-3"
+                        className="border-l-3 border-[#3643BA] bg-[#F5F4F5] p-2.5"
                       >
                         <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#3643BA]">
                           Atout #{idx + 1}
                         </span>
-                        <p className="mt-1 text-xs font-semibold leading-snug text-[#001018]">
+                        <p className="mt-0.5 line-clamp-2 text-xs font-semibold leading-snug text-[#001018]">
                           {point}
                         </p>
                       </div>
@@ -335,13 +335,13 @@ export function SmartDynamicDescription({
                   </div>
 
                   {/* Honest Transparency Note */}
-                  <div className="flex items-start gap-2.5 border border-[#FFCD4E] bg-[#FFFBEB] p-3 text-xs text-[#001018]">
+                  <div className="flex items-start gap-2 border border-[#FFCD4E] bg-[#FFFBEB] px-3 py-2 text-xs text-[#001018]">
                     <Info
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[#E5A500]"
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E5A500]"
                       aria-hidden="true"
                     />
-                    <p>
-                      <strong>En toute transparence :</strong> {copy.honestAlert}
+                    <p className="line-clamp-2">
+                      <strong>À savoir :</strong> {copy.honestAlert}
                     </p>
                   </div>
                 </div>

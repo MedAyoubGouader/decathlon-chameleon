@@ -640,7 +640,7 @@ export function BikeCockpitView({
               {product.name}
             </h1>
             <p className="text-sm font-bold text-[#3643BA]">{copy.headline}</p>
-            <p className="text-sm leading-relaxed text-[#344450]">
+            <p className="line-clamp-2 text-sm leading-relaxed text-[#344450]">
               {copy.summary}
             </p>
           </div>

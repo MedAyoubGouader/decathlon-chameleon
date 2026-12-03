@@ -14,6 +14,8 @@ import {
   Square,
   Check,
   ArrowRight,
+  Maximize2,
+  Minimize2,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { playNaturalAudio, stopNaturalAudio } from "@/lib/natural-audio";
@@ -46,22 +48,49 @@ const CYBER_DEMO_PROMPT =
 function getQuickPrompts(product: SmartProduct): string[] {
   if (product.dna.archetype === "pro-tech-bike") {
     return [
-      "Je fais 1m78 et 76 kg : quelle taille pour du bikepacking ?",
-      "Quels sont les délais de livraison et services Atelier ?",
-      "Montre-moi la tente Quechua pour camper",
+      "1m78, 76 kg : quelle taille pour du bikepacking ?",
+      "Livraison, Retrait 1h et services Atelier ?",
+      "Montre-moi la tente Quechua 2 Seconds",
     ];
   }
   if (product.dna.archetype === "essential-textile") {
     return [
-      "Je chausse du 42 au tennis, combien de lots choisir ?",
-      "Quel est l'impact carbone et comment les laver ?",
+      "Pointure 42 au tennis : combien de lots choisir ?",
+      "Impact carbone et conseils de lavage ?",
       "Montre-moi le vélo Gravel Van Rysel",
     ];
   }
   return [
-    "Est-ce qu'elle tient sous un orage et vent fort ?",
-    "Comment la monter et la replier en 15 secondes ?",
+    "Tient-elle sous un orage et vent fort ?",
+    "Comment la monter et replier en 15 s ?",
     "Montre-moi le vélo Gravel Van Rysel",
+  ];
+}
+
+function getComposerShortcuts(
+  product: SmartProduct
+): { label: string; prompt: string }[] {
+  if (product.dna.archetype === "pro-tech-bike") {
+    return [
+      { label: "Ma taille ?", prompt: "Quelle taille choisir pour 1m78 ?" },
+      { label: "Livraison 1h", prompt: "Quels sont les délais de livraison et retrait 1h ?" },
+      { label: "Seconde Vie", prompt: "Propose-moi l'option Seconde Vie et reprise." },
+      { label: "Tente 2S", prompt: "Montre-moi la tente Quechua." },
+    ];
+  }
+  if (product.dna.archetype === "essential-textile") {
+    return [
+      { label: "Pointure", prompt: "Quelle taille choisir si je fais du 42 ?" },
+      { label: "Entretien", prompt: "Comment laver ces chaussettes ?" },
+      { label: "Livraison", prompt: "Délais de livraison et retours 365 jours ?" },
+      { label: "Gravel", prompt: "Montre-moi le vélo Gravel Van Rysel." },
+    ];
+  }
+  return [
+    { label: "Pluie & vent", prompt: "Quelle est son imperméabilité et tenue au vent ?" },
+    { label: "Montage 15s", prompt: "Comment la monter et la replier ?" },
+    { label: "Seconde Vie", prompt: "Existe-t-elle en Seconde Vie ?" },
+    { label: "Gravel", prompt: "Montre-moi le vélo Gravel Van Rysel." },
   ];
 }
 
@@ -199,10 +228,23 @@ export function MorphingCopilot({
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [speakingMsgId, setSpeakingMsgId] = useState<string | null>(null);
+  const [expandedWindow, setExpandedWindow] = useState<boolean>(false);
+  const [actionToast, setActionToast] = useState<string | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const quickPrompts = useMemo(() => getQuickPrompts(product), [product]);
+  const composerShortcuts = useMemo(
+    () => getComposerShortcuts(product),
+    [product]
+  );
+
+  // Auto-hide action toast
+  useEffect(() => {
+    if (!actionToast) return;
+    const t = window.setTimeout(() => setActionToast(null), 3400);
+    return () => window.clearTimeout(t);
+  }, [actionToast]);
 
   // Smooth auto-scroll on new messages
   useEffect(() => {
@@ -287,6 +329,12 @@ export function MorphingCopilot({
 
         if (safeActions.length > 0) {
           onExecuteActions(safeActions);
+          setActionToast(
+            `Fiche adaptée : ${safeActions
+              .map((a) => a.label)
+              .slice(0, 2)
+              .join(" · ")}`
+          );
         }
 
         const assistantMessage: CopilotMessage = {
@@ -380,27 +428,32 @@ export function MorphingCopilot({
         />
       )}
 
-      {/* Clean Modern Side Drawer / Mobile Sheet */}
+      {/* Clean Modern Floating Card (Desktop) / Sheet (Mobile) with Expand Toggle */}
       {isOpen && (
         <aside
           id="morphing-copilot-drawer"
           role="dialog"
           aria-modal="false"
           aria-label="Coach Sportif IA Decathlon"
-          className="hc-card fixed inset-x-0 bottom-0 z-50 flex h-[85dvh] flex-col rounded-t-2xl border-t border-[#D9DDE1] bg-white shadow-[-12px_0_40px_-10px_rgba(0,16,24,0.22)] md:inset-y-0 md:right-0 md:left-auto md:h-[100dvh] md:w-[410px] md:max-w-[94vw] md:rounded-none md:border-t-0 md:border-l"
+          className={cn(
+            "hc-card fixed z-50 flex flex-col overflow-hidden border border-[#D9DDE1] bg-white shadow-[0_24px_60px_-12px_rgba(0,16,24,0.3)] transition-all duration-200",
+            expandedWindow
+              ? "inset-x-0 bottom-0 h-[88dvh] rounded-t-2xl md:inset-y-4 md:right-4 md:left-auto md:h-auto md:w-[460px] md:rounded-2xl"
+              : "inset-x-0 bottom-0 h-[80dvh] rounded-t-2xl md:right-5 md:bottom-5 md:left-auto md:h-[580px] md:max-h-[82dvh] md:w-[390px] md:rounded-2xl"
+          )}
         >
           {/* Minimal Sleek Header */}
-          <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[#EFF1F3] bg-white px-4 py-3.5">
+          <header className="flex shrink-0 items-center justify-between gap-2 border-b border-[#EFF1F3] bg-[#3643BA] px-4 py-3 text-white">
             <div className="flex min-w-0 items-center gap-2.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#3643BA] text-white">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15">
                 <Sparkles className="h-4 w-4 text-[#FFCD4E]" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <h2 className="truncate font-display text-sm font-extrabold text-[#001018]">
-                  Coach Sportif Decathlon
+                <h2 className="truncate font-display text-sm font-extrabold">
+                  Coach Decathlon
                 </h2>
-                <p className="truncate text-[11px] text-[#595959]">
-                  {product.name}
+                <p className="truncate text-[11px] text-[#E3E6FC]">
+                  {product.brand} • {product.natureLabel}
                 </p>
               </div>
             </div>
@@ -412,34 +465,68 @@ export function MorphingCopilot({
                   onClick={handleReset}
                   title="Nouvelle discussion"
                   aria-label="Nouvelle discussion"
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-[#595959] transition-colors hover:bg-[#F5F4F5] hover:text-[#001018] cursor-pointer"
+                  className="flex h-7 w-7 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/15 hover:text-white cursor-pointer"
                 >
-                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               )}
               <button
                 type="button"
+                onClick={() => setExpandedWindow((v) => !v)}
+                title={expandedWindow ? "Vue compacte" : "Agrandir"}
+                aria-label={expandedWindow ? "Vue compacte" : "Agrandir"}
+                className="hidden h-7 w-7 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/15 hover:text-white md:flex cursor-pointer"
+              >
+                {expandedWindow ? (
+                  <Minimize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+              </button>
+              <button
+                type="button"
                 onClick={onToggleOpen}
                 aria-label="Fermer le Coach"
-                className="flex h-8 w-8 items-center justify-center rounded-full text-[#595959] transition-colors hover:bg-[#F5F4F5] hover:text-[#001018] cursor-pointer"
+                className="flex h-7 w-7 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/15 hover:text-white cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           </header>
 
+          {/* Live Page-Adaptation Toast */}
+          {actionToast && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="flex shrink-0 items-center justify-between gap-2 border-b border-[#02BE8A]/30 bg-[#E6F9F3] px-4 py-1.5 text-[11px] font-bold text-[#006F43]"
+            >
+              <span className="inline-flex items-center gap-1.5 truncate">
+                <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">{actionToast}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setActionToast(null)}
+                aria-label="Fermer la notification"
+                className="text-[#006F43]/70 hover:text-[#006F43] cursor-pointer"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </div>
+          )}
+
           {/* Calm Messages Feed */}
-          <div className="flex-1 space-y-4 overflow-y-auto bg-[#F8FAFC] px-4 py-4">
+          <div className="flex-1 space-y-3.5 overflow-y-auto bg-[#F8FAFC] px-4 py-3.5">
             {messages.length === 0 ? (
-              <div className="flex h-full flex-col justify-between gap-6 py-2">
-                <div className="space-y-4">
-                  <div className="space-y-1.5 pt-2">
+              <div className="flex h-full flex-col justify-between gap-4 py-1">
+                <div className="space-y-3.5">
+                  <div className="space-y-1 pt-1">
                     <p className="font-display text-base font-extrabold text-[#001018]">
                       Comment puis-je vous aider ?
                     </p>
                     <p className="text-xs leading-relaxed text-[#595959]">
-                      Posez-moi une question sur la taille, le terrain, la
-                      livraison ou demandez-moi un autre produit Decathlon.
+                      Taille, terrain, livraison ou autre produit — j&apos;adapte la fiche en direct.
                     </p>
                   </div>
 
@@ -657,14 +744,30 @@ export function MorphingCopilot({
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Clean Floating Input Composer */}
+          {/* Clean Floating Input Composer + 1-Click Quick Chips */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
               void sendMessage(input);
             }}
-            className="shrink-0 border-t border-[#EFF1F3] bg-white p-3"
+            className="shrink-0 space-y-2 border-t border-[#EFF1F3] bg-white px-3 pt-2.5 pb-3"
           >
+            {messages.length > 0 && (
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                {composerShortcuts.map((chip) => (
+                  <button
+                    key={chip.label}
+                    type="button"
+                    disabled={isLoading}
+                    onClick={() => void sendMessage(chip.prompt)}
+                    className="shrink-0 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-[11px] font-semibold text-[#344450] transition-colors hover:border-[#3643BA] hover:bg-[#E3E6FC]/40 hover:text-[#3643BA] disabled:opacity-50 cursor-pointer"
+                  >
+                    {chip.label}
+                  </button>
+                ))}
+              </div>
+            )}
+
             <div className="flex items-center gap-2 rounded-full border border-[#D9DDE1] bg-[#F8FAFC] py-1 pr-1 pl-4 focus-within:border-[#3643BA] focus-within:bg-white">
               <label htmlFor="copilot-prompt-input" className="sr-only">
                 Posez votre question au Coach Sportif
@@ -676,7 +779,7 @@ export function MorphingCopilot({
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 disabled={isLoading}
-                placeholder="Posez votre question..."
+                placeholder="Écrivez votre question..."
                 className="flex-1 bg-transparent text-xs font-medium text-[#001018] placeholder:text-[#687787] focus:outline-none disabled:opacity-60"
               />
               <button

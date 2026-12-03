@@ -430,7 +430,7 @@ export function TentBasecampView({
               {product.name}
             </h1>
             <p className="text-sm font-bold text-[#029E73]">{copy.headline}</p>
-            <p className="text-sm leading-relaxed text-[#344450]">
+            <p className="line-clamp-2 text-sm leading-relaxed text-[#344450]">
               {copy.summary}
             </p>
           </div>

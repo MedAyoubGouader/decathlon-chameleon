@@ -9,8 +9,8 @@ import {
   AlertTriangle,
   Sparkles,
   BadgeCheck,
-  Users,
-  SlidersHorizontal,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { SectionHeader } from "@/components/ui/SectionHeader";
@@ -135,17 +135,19 @@ export function SmartReviewsSection({
   activeFilter,
   onFilterChange,
 }: SmartReviewsSectionProps) {
-  const [selectedUsageTag, setSelectedUsageTag] = useState<string>("all");
   const [helpfulVotes, setHelpfulVotes] = useState<Record<string, boolean>>({});
+  const [expandedBodies, setExpandedBodies] = useState<Record<string, boolean>>({});
+  const [showAllReviews, setShowAllReviews] = useState(false);
   const [apiReviews, setApiReviews] = useState<CustomerReview[] | null>(null);
   const [apiSynthesis, setApiSynthesis] = useState<ReviewSynthesis | null>(
     null
   );
   const [isRefining, setIsRefining] = useState(false);
 
-  // Reset usage tag & API overrides when switching product
+  // Reset UI & API overrides when switching product
   useEffect(() => {
-    setSelectedUsageTag("all");
+    setShowAllReviews(false);
+    setExpandedBodies({});
     setApiReviews(null);
     setApiSynthesis(null);
   }, [product.slug]);
@@ -246,42 +248,27 @@ export function SmartReviewsSection({
   }, [baseReviews]);
 
   // Reviews matching active profile cluster
-  const clusterReviews = useMemo(() => {
+  const displayedReviews = useMemo(() => {
     const source =
       apiReviews && activeFilter !== "all" ? apiReviews : baseReviews;
     if (activeFilter === "all") return source;
     return source.filter((r) => r.level === activeFilter);
   }, [apiReviews, baseReviews, activeFilter]);
 
-  // Available usage tags in current cluster
-  const usageTags = useMemo(() => {
-    const set = new Set<string>();
-    for (const r of clusterReviews) {
-      if (r.usageTag.trim()) set.add(r.usageTag.trim());
-    }
-    return Array.from(set);
-  }, [clusterReviews]);
+  const visibleReviews = showAllReviews
+    ? displayedReviews
+    : displayedReviews.slice(0, 4);
 
-  // Reset usage tag if it no longer exists in the active cluster
-  useEffect(() => {
-    if (selectedUsageTag !== "all" && !usageTags.includes(selectedUsageTag)) {
-      setSelectedUsageTag("all");
-    }
-  }, [selectedUsageTag, usageTags]);
-
-  const displayedReviews = useMemo(() => {
-    if (selectedUsageTag === "all") return clusterReviews;
-    return clusterReviews.filter((r) => r.usageTag === selectedUsageTag);
-  }, [clusterReviews, selectedUsageTag]);
+  const hiddenCount = Math.max(0, displayedReviews.length - visibleReviews.length);
 
   // Synthesis computed for the active cluster (or current user's profile when viewing "all")
   const localSynthesis = useMemo(() => {
     const profileSubset =
       activeFilter === "all"
         ? baseReviews.filter((r) => r.level === currentLevel)
-        : clusterReviews;
+        : displayedReviews;
     return computeLocalSynthesis(profileSubset, baseReviews);
-  }, [activeFilter, baseReviews, clusterReviews, currentLevel]);
+  }, [activeFilter, baseReviews, displayedReviews, currentLevel]);
 
   const synthesis = apiSynthesis ?? localSynthesis;
 
@@ -326,80 +313,74 @@ export function SmartReviewsSection({
         />
       </div>
 
-      {/* IA Synthèse des Avis Banner */}
-      <div className="border-b border-[#EFF1F3] bg-[#F5F4F5] px-5 py-5 sm:px-6">
+      {/* IA Synthèse des Avis Banner (Compact) */}
+      <div className="border-b border-[#EFF1F3] bg-[#F5F4F5] px-5 py-4 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#3643BA] text-white">
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#3643BA] text-white">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
-            <div>
-              <h3 className="text-sm font-extrabold text-[#001018]">
-                IA Synthèse des Avis — Profils {targetProfileLabel}
-              </h3>
-              <p className="text-xs text-[#595959]">
-                {synthesis.headline ??
-                  "Analyse automatique des retours d'athlètes partageant votre niveau et vos terrains."}
-              </p>
-            </div>
+            <h3 className="text-sm font-extrabold text-[#001018]">
+              Synthèse IA — Profils {targetProfileLabel}
+            </h3>
           </div>
 
           {isRefining && (
-            <span className="rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-[#3643BA]">
-              Affinage IA en cours...
+            <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#3643BA]">
+              Affinage…
             </span>
           )}
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-          {/* Pros */}
-          <div className="border-l-4 border-[#02BE8A] bg-white p-4">
-            <p className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#006F43]">
-              <CheckCircle2 className="h-4 w-4 text-[#02BE8A]" aria-hidden="true" />
-              Ce que les profils comme vous adorent
+        <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+          {/* Pros (max 2) */}
+          <div className="border-l-4 border-[#02BE8A] bg-white p-3.5">
+            <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#006F43]">
+              <CheckCircle2 className="h-3.5 w-3.5 text-[#02BE8A]" aria-hidden="true" />
+              Points forts
             </p>
-            <ul className="mt-2.5 space-y-2">
+            <ul className="mt-2 space-y-1.5">
               {synthesis.pros.length > 0 ? (
-                synthesis.pros.map((pro) => (
+                synthesis.pros.slice(0, 2).map((pro) => (
                   <li
                     key={pro}
                     className="flex items-start gap-2 text-xs font-medium text-[#001018]"
                   >
-                    <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#02BE8A]" />
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#02BE8A]" />
                     <span>{pro}</span>
                   </li>
                 ))
               ) : (
                 <li className="text-xs text-[#595959]">
-                  Confort et rapport qualité-prix régulièrement salués.
+                  Confort et rapport qualité-prix salués.
                 </li>
               )}
             </ul>
           </div>
 
-          {/* Cons */}
-          <div className="border-l-4 border-[#D70321] bg-white p-4">
-            <p className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#AB0009]">
+          {/* Cons (max 2) */}
+          <div className="border-l-4 border-[#D70321] bg-white p-3.5">
+            <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#AB0009]">
               <AlertTriangle
-                className="h-4 w-4 text-[#D70321]"
+                className="h-3.5 w-3.5 text-[#D70321]"
                 aria-hidden="true"
               />
-              Points de vigilance honnêtes
+              À savoir
             </p>
-            <ul className="mt-2.5 space-y-2">
+            <ul className="mt-2 space-y-1.5">
               {synthesis.cons.length > 0 ? (
-                synthesis.cons.map((con) => (
+                synthesis.cons.slice(0, 2).map((con) => (
                   <li
                     key={con}
                     className="flex items-start gap-2 text-xs font-medium text-[#001018]"
                   >
-                    <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D70321]" />
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D70321]" />
                     <span>{con}</span>
                   </li>
                 ))
               ) : (
                 <li className="text-xs text-[#595959]">
-                  Aucun défaut majeur récurrent signalé sur ce segment.
+                  Aucun défaut majeur récurrent.
                 </li>
               )}
             </ul>
@@ -407,9 +388,13 @@ export function SmartReviewsSection({
         </div>
       </div>
 
-      {/* Filters: Expertise Clusters + Usage Tag Pills */}
-      <div className="space-y-3 border-b border-[#EFF1F3] px-5 py-4 sm:px-6">
-        <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filtrer les avis par niveau d'expertise">
+      {/* Filters: Clean Single-Row Expertise Clusters */}
+      <div className="border-b border-[#EFF1F3] px-5 py-3.5 sm:px-6">
+        <div
+          className="flex flex-wrap items-center gap-2"
+          role="tablist"
+          aria-label="Filtrer les avis par niveau d'expertise"
+        >
           {(["all", "beginner", "intermediate", "expert"] as const).map(
             (level) => {
               const active = activeFilter === level;
@@ -420,9 +405,12 @@ export function SmartReviewsSection({
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  onClick={() => onFilterChange(level)}
+                  onClick={() => {
+                    onFilterChange(level);
+                    setShowAllReviews(false);
+                  }}
                   className={cn(
-                    "inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold transition-all",
+                    "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer",
                     active
                       ? "border-[#3643BA] bg-[#3643BA] text-white shadow-sm"
                       : "border-[#D9DDE1] bg-white text-[#001018] hover:border-[#3643BA] hover:bg-[#F5F4F5]"
@@ -431,7 +419,7 @@ export function SmartReviewsSection({
                   <span>{LEVEL_LABELS[level]}</span>
                   <span
                     className={cn(
-                      "rounded-full px-2 py-0.5 text-[11px]",
+                      "rounded-full px-1.5 py-0.5 text-[10px]",
                       active
                         ? "bg-white/20 text-white"
                         : "bg-[#F5F4F5] text-[#595959]"
@@ -442,13 +430,13 @@ export function SmartReviewsSection({
                   {isUserProfile && (
                     <span
                       className={cn(
-                        "rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide",
+                        "rounded-full px-1.5 py-0.5 text-[10px] font-extrabold",
                         active
                           ? "bg-[#FFCD4E] text-[#001018]"
                           : "bg-[#E3E6FC] text-[#3643BA]"
                       )}
                     >
-                      Votre profil
+                      Vous
                     </span>
                   )}
                 </button>
@@ -456,201 +444,184 @@ export function SmartReviewsSection({
             }
           )}
         </div>
-
-        {/* Usage Tag Pills */}
-        {usageTags.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#595959]">
-              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-              Usage :
-            </span>
-            <button
-              type="button"
-              onClick={() => setSelectedUsageTag("all")}
-              aria-pressed={selectedUsageTag === "all"}
-              className={cn(
-                "rounded-full px-3 py-1 text-xs font-semibold transition-colors",
-                selectedUsageTag === "all"
-                  ? "bg-[#001018] text-white"
-                  : "bg-[#F5F4F5] text-[#344450] hover:bg-[#E3E6FC] hover:text-[#3643BA]"
-              )}
-            >
-              Tous les usages
-            </button>
-            {usageTags.map((tag) => {
-              const active = selectedUsageTag === tag;
-              return (
-                <button
-                  key={tag}
-                  type="button"
-                  onClick={() => setSelectedUsageTag(tag)}
-                  aria-pressed={active}
-                  className={cn(
-                    "rounded-full px-3 py-1 text-xs font-semibold transition-colors",
-                    active
-                      ? "bg-[#001018] text-white"
-                      : "bg-[#F5F4F5] text-[#344450] hover:bg-[#E3E6FC] hover:text-[#3643BA]"
-                  )}
-                >
-                  {tag}
-                </button>
-              );
-            })}
-          </div>
-        )}
       </div>
 
       {/* Review Cards Grid */}
       <div className="p-5 sm:p-6">
         {displayedReviews.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-3 bg-[#F5F4F5] px-6 py-10 text-center">
+          <div className="flex flex-col items-center justify-center gap-3 bg-[#F5F4F5] px-6 py-8 text-center">
             <p className="text-sm font-bold text-[#001018]">
-              Aucun avis pour cette combinaison de filtres.
-            </p>
-            <p className="text-xs text-[#595959]">
-              Affichez tous les profils pour découvrir l&apos;ensemble des
-              retours vérifiés.
+              Aucun avis pour ce niveau.
             </p>
             <button
               type="button"
-              onClick={() => {
-                onFilterChange("all");
-                setSelectedUsageTag("all");
-              }}
-              className="rounded-full bg-[#3643BA] px-5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#313DAA]"
+              onClick={() => onFilterChange("all")}
+              className="rounded-full bg-[#3643BA] px-5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#313DAA] cursor-pointer"
             >
               Voir tous les avis
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {displayedReviews.map((review) => {
-              const votedHelpful = Boolean(helpfulVotes[review.id]);
-              const displayHelpful =
-                review.helpfulCount + (votedHelpful ? 1 : 0);
-              const matchesUserProfile = review.level === currentLevel;
+          <>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {visibleReviews.map((review) => {
+                const votedHelpful = Boolean(helpfulVotes[review.id]);
+                const displayHelpful =
+                  review.helpfulCount + (votedHelpful ? 1 : 0);
+                const matchesUserProfile = review.level === currentLevel;
+                const isBodyExpanded = Boolean(expandedBodies[review.id]);
+                const isLongBody = review.body.length > 125;
 
-              return (
-                <article
-                  key={review.id}
-                  className={cn(
-                    "hc-card flex flex-col justify-between border bg-white p-5 transition-colors",
-                    matchesUserProfile
-                      ? "border-[#3643BA]/40"
-                      : "border-[#D9DDE1]"
-                  )}
-                >
-                  <div>
-                    {/* Meta Header */}
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <StarRating rating={review.rating} />
-                        <span className="text-xs font-bold text-[#001018]">
-                          {review.rating.toFixed(1)}
-                        </span>
-                      </div>
-
-                      {/* Trust Score Pill */}
-                      <span
-                        title="Score d'authenticité calculé par analyse sémantique & vérification d'achat"
-                        className="inline-flex items-center gap-1 rounded-full bg-[#E6F9F3] px-2.5 py-0.5 text-[11px] font-bold text-[#006F43]"
-                      >
-                        <ShieldCheck
-                          className="h-3 w-3"
-                          aria-hidden="true"
-                        />
-                        Fiabilité IA {review.trustScore}%
-                      </span>
-                    </div>
-
-                    {/* Badges Row */}
-                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                      <span className="rounded-full bg-[#E3E6FC] px-2.5 py-0.5 text-[11px] font-bold text-[#3643BA]">
-                        {LEVEL_SINGULAR[review.level]}
-                      </span>
-                      <span className="rounded-full bg-[#F5F4F5] px-2.5 py-0.5 text-[11px] font-semibold text-[#344450]">
-                        {review.usageTag}
-                      </span>
-                      {review.sizePurchased && (
-                        <span className="rounded-full border border-[#D9DDE1] px-2.5 py-0.5 text-[11px] font-medium text-[#595959]">
-                          Taille : {review.sizePurchased}
-                        </span>
-                      )}
-                      {matchesUserProfile && (
-                        <span className="rounded-full bg-[#FFCD4E] px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-[#001018]">
-                          Profil similaire
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Title & Body */}
-                    <h4 className="mt-3 text-sm font-extrabold text-[#001018]">
-                      {review.title}
-                    </h4>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#344450]">
-                      {review.body}
-                    </p>
-
-                    {/* Mini Pros & Cons Chips */}
-                    {(review.pros.length > 0 || review.cons.length > 0) && (
-                      <div className="mt-3 flex flex-wrap gap-1.5">
-                        {review.pros.map((pro) => (
-                          <span
-                            key={`p-${review.id}-${pro}`}
-                            className="inline-flex items-center gap-1 rounded-full bg-[#E6F9F3]/80 px-2.5 py-0.5 text-[11px] font-semibold text-[#006F43]"
-                          >
-                            + {pro}
-                          </span>
-                        ))}
-                        {review.cons.map((con) => (
-                          <span
-                            key={`c-${review.id}-${con}`}
-                            className="inline-flex items-center gap-1 rounded-full bg-[#FDECEF] px-2.5 py-0.5 text-[11px] font-semibold text-[#AB0009]"
-                          >
-                            - {con}
-                          </span>
-                        ))}
-                      </div>
+                return (
+                  <article
+                    key={review.id}
+                    className={cn(
+                      "hc-card flex flex-col justify-between border bg-white p-4 transition-colors",
+                      matchesUserProfile
+                        ? "border-[#3643BA]/40"
+                        : "border-[#D9DDE1]"
                     )}
-                  </div>
+                  >
+                    <div>
+                      {/* Compact Meta Row */}
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <StarRating rating={review.rating} />
+                          <span className="rounded-full bg-[#E3E6FC] px-2 py-0.5 text-[10px] font-bold text-[#3643BA]">
+                            {LEVEL_SINGULAR[review.level]}
+                          </span>
+                          {review.sizePurchased && (
+                            <span className="text-[11px] font-medium text-[#595959]">
+                              • {review.sizePurchased}
+                            </span>
+                          )}
+                        </div>
 
-                  {/* Footer: Author + Verified + Helpful */}
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#EFF1F3] pt-3">
-                    <div className="flex items-center gap-2 text-xs">
-                      <span className="font-bold text-[#001018]">
-                        {review.author}
-                      </span>
-                      <span className="text-[#687787]">• {review.date}</span>
-                      {review.verifiedBuyer && (
-                        <span className="inline-flex items-center gap-1 font-semibold text-[#006F43]">
-                          <BadgeCheck
-                            className="h-3.5 w-3.5"
+                        <span
+                          title="Score d'authenticité calculé par analyse sémantique & vérification d'achat"
+                          className="inline-flex items-center gap-1 rounded-full bg-[#E6F9F3] px-2 py-0.5 text-[10px] font-bold text-[#006F43]"
+                        >
+                          <ShieldCheck
+                            className="h-3 w-3"
                             aria-hidden="true"
                           />
-                          Achat vérifié
+                          {review.trustScore}%
                         </span>
+                      </div>
+
+                      {/* Title & Compact Clamped Body */}
+                      <h4 className="mt-2.5 text-sm font-extrabold text-[#001018]">
+                        {review.title}
+                      </h4>
+                      <p
+                        className={cn(
+                          "mt-1 text-xs leading-relaxed text-[#344450]",
+                          !isBodyExpanded && "line-clamp-2"
+                        )}
+                      >
+                        {review.body}
+                      </p>
+                      {isLongBody && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedBodies((prev) => ({
+                              ...prev,
+                              [review.id]: !prev[review.id],
+                            }))
+                          }
+                          className="mt-1 text-[11px] font-bold text-[#3643BA] hover:underline cursor-pointer"
+                        >
+                          {isBodyExpanded ? "Réduire" : "Lire plus"}
+                        </button>
+                      )}
+
+                      {/* Max 1 Pro + 1 Con */}
+                      {(review.pros.length > 0 || review.cons.length > 0) && (
+                        <div className="mt-2.5 flex flex-wrap gap-1.5">
+                          {review.pros.slice(0, 1).map((pro) => (
+                            <span
+                              key={`p-${review.id}-${pro}`}
+                              className="inline-flex items-center rounded-full bg-[#E6F9F3]/80 px-2.5 py-0.5 text-[11px] font-semibold text-[#006F43]"
+                            >
+                              + {pro}
+                            </span>
+                          ))}
+                          {review.cons.slice(0, 1).map((con) => (
+                            <span
+                              key={`c-${review.id}-${con}`}
+                              className="inline-flex items-center rounded-full bg-[#FDECEF] px-2.5 py-0.5 text-[11px] font-semibold text-[#AB0009]"
+                            >
+                              - {con}
+                            </span>
+                          ))}
+                        </div>
                       )}
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => toggleHelpful(review.id)}
-                      aria-pressed={votedHelpful}
-                      className={cn(
-                        "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors",
-                        votedHelpful
-                          ? "border-[#3643BA] bg-[#E3E6FC] text-[#3643BA]"
-                          : "border-[#D9DDE1] bg-white text-[#595959] hover:border-[#3643BA] hover:text-[#3643BA]"
-                      )}
-                    >
-                      <ThumbsUp className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Utile ({displayHelpful})</span>
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+                    {/* Footer: Author + Verified + Helpful */}
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#EFF1F3] pt-2.5">
+                      <div className="flex items-center gap-1.5 text-[11px]">
+                        <span className="font-bold text-[#001018]">
+                          {review.author}
+                        </span>
+                        {review.verifiedBuyer && (
+                          <span className="inline-flex items-center gap-0.5 font-semibold text-[#006F43]">
+                            <BadgeCheck
+                              className="h-3.5 w-3.5"
+                              aria-hidden="true"
+                            />
+                            Vérifié
+                          </span>
+                        )}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => toggleHelpful(review.id)}
+                        aria-pressed={votedHelpful}
+                        className={cn(
+                          "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-colors cursor-pointer",
+                          votedHelpful
+                            ? "border-[#3643BA] bg-[#E3E6FC] text-[#3643BA]"
+                            : "border-[#D9DDE1] bg-white text-[#595959] hover:border-[#3643BA] hover:text-[#3643BA]"
+                        )}
+                      >
+                        <ThumbsUp className="h-3 w-3" aria-hidden="true" />
+                        <span>{displayHelpful}</span>
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            {(hiddenCount > 0 || showAllReviews) &&
+              displayedReviews.length > 4 && (
+                <div className="mt-4 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setShowAllReviews((prev) => !prev)}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#D9DDE1] bg-[#F5F4F5] px-5 py-2 text-xs font-bold text-[#001018] transition-colors hover:border-[#3643BA] hover:bg-[#E3E6FC]/40 hover:text-[#3643BA] cursor-pointer"
+                  >
+                    {showAllReviews ? (
+                      <>
+                        <span>Réduire les avis</span>
+                        <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                      </>
+                    ) : (
+                      <>
+                        <span>Voir plus d&apos;avis (+{hiddenCount})</span>
+                        <ChevronDown
+                          className="h-3.5 w-3.5"
+                          aria-hidden="true"
+                        />
+                      </>
+                    )}
+                  </button>
+                </div>
+              )}
+          </>
         )}
       </div>
     </section>

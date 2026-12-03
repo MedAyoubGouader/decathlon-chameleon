@@ -248,10 +248,9 @@ export function SecondLifeCard({
                 </div>
               </div>
 
-              <div className="flex-1 space-y-2.5">
-                <p className="text-xs leading-relaxed text-[#344450]">
-                  Conçu pour durer et être entretenu facilement grâce aux
-                  tutoriels et pièces d&apos;origine Decathlon.
+              <div className="flex-1 space-y-2">
+                <p className="text-xs leading-snug text-[#344450]">
+                  Pièces d&apos;origine &amp; tutoriels Atelier Decathlon.
                 </p>
                 {/* Segmented mini bar */}
                 <div
@@ -336,11 +335,10 @@ export function SecondLifeCard({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[#595959]">
-                  Simulateur de Rachat Decathlon Seconde Vie
+                  Simulateur de Rachat
                 </h3>
                 <p className="mt-0.5 text-sm font-semibold text-[#001018]">
-                  Calculez votre coût réel d&apos;usage si vous revendez à
-                  Decathlon
+                  Coût réel après reprise Decathlon
                 </p>
               </div>
 
@@ -437,9 +435,7 @@ export function SecondLifeCard({
                 />
               </div>
               <p className="text-[11px] text-[#595959]">
-                Estimation indicative en bon état d&apos;usage, validée par nos
-                techniciens en magasin Decathlon (paiement en bon d&apos;achat
-                ou virement).
+                Estimation en bon état, validée en magasin (bon d&apos;achat ou virement).
               </p>
             </div>
           </div>
@@ -478,8 +474,7 @@ export function SecondLifeCard({
                         <strong className="text-[#001018]">
                           {formatEur(secondLifeSavings)}
                         </strong>{" "}
-                        tout en prolongeant la vie d&apos;un produit vérifié &amp;
-                        garanti 2 ans.
+                        • Vérifié &amp; garanti 2 ans.
                       </p>
                     )}
                   </>
