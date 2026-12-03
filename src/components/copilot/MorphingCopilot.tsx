@@ -297,7 +297,26 @@ export function MorphingCopilot({
       setIsLoading(true);
 
       try {
-        const recentHistory = messages.slice(-10).map((m) => ({
+        // Exclude previously blocked turns from client-forwarded history so
+        // normal conversation resumes smoothly after "Tester la sécurité",
+        // while the server-side OWASP LLM01 history guard remains 100% active.
+        const safeMessages: CopilotMessage[] = [];
+        for (let i = 0; i < messages.length; i += 1) {
+          const curr = messages[i];
+          const next = messages[i + 1];
+          const currIsBlocked =
+            curr.security?.status === "BLOCKED_INJECTION" ||
+            curr.security?.status === "RATE_LIMITED";
+          const nextIsBlocked =
+            curr.role === "user" &&
+            next?.role === "assistant" &&
+            (next.security?.status === "BLOCKED_INJECTION" ||
+              next.security?.status === "RATE_LIMITED");
+          if (currIsBlocked || nextIsBlocked) continue;
+          safeMessages.push(curr);
+        }
+
+        const recentHistory = safeMessages.slice(-10).map((m) => ({
           role: m.role,
           content: m.content.slice(0, 1200),
           productSlug: m.productSlug,
